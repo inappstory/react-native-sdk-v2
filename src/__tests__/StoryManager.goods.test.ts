@@ -55,11 +55,12 @@ describe('product cart (checkout)', () => {
     error.mockRestore();
   });
 
-  it('resolves null and logs when a handler throws', async () => {
+  it('passes an update error message to native and logs it', async () => {
     const manager = await StoryManager.create({ apiKey: 'k', userId: 'u' });
+    const failure = new Error('boom');
     manager.setProductCartHandlers({
       onUpdate: () => {
-        throw new Error('boom');
+        throw failure;
       },
       getState: () => null,
     });
@@ -69,13 +70,53 @@ describe('product cart (checkout)', () => {
       offer: { offerId: 'o1' },
     });
     await flush();
-    expect(NativeGoodsEvents.resolveProductCart).toHaveBeenCalledWith(
+    expect(NativeGoodsEvents.rejectProductCart).toHaveBeenCalledWith(
       'cart_4',
-      null
+      'boom'
     );
-    expect(error).toHaveBeenCalled();
+    expect(NativeGoodsEvents.resolveProductCart).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledWith(failure);
     error.mockRestore();
   });
+
+  it('passes a rejected string from getState to native', async () => {
+    const manager = await StoryManager.create({ apiKey: 'k', userId: 'u' });
+    manager.setProductCartHandlers({
+      onUpdate: () => null,
+      getState: () => Promise.reject('offline'),
+    });
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    fireCartEvent('productCartGetState', { requestId: 'cart_5' });
+    await flush();
+    expect(NativeGoodsEvents.rejectProductCart).toHaveBeenCalledWith(
+      'cart_5',
+      'offline'
+    );
+    expect(NativeGoodsEvents.resolveProductCart).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledWith('offline');
+    error.mockRestore();
+  });
+
+  it.each([new Error(''), '', { reason: 'unknown' }])(
+    'uses the generic failure for an error without text',
+    async (failure) => {
+      const manager = await StoryManager.create({ apiKey: 'k', userId: 'u' });
+      manager.setProductCartHandlers({
+        onUpdate: () => null,
+        getState: () => Promise.reject(failure),
+      });
+      const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+      fireCartEvent('productCartGetState', { requestId: 'cart_6' });
+      await flush();
+      expect(NativeGoodsEvents.resolveProductCart).toHaveBeenCalledWith(
+        'cart_6',
+        null
+      );
+      expect(NativeGoodsEvents.rejectProductCart).not.toHaveBeenCalled();
+      expect(error).toHaveBeenCalledWith(failure);
+      error.mockRestore();
+    }
+  );
 
   it('onProductCartClicked subscribes', async () => {
     const manager = await StoryManager.create({ apiKey: 'k', userId: 'u' });

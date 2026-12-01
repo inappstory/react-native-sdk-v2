@@ -125,10 +125,15 @@ class GoodsEventsModule(reactContext: ReactApplicationContext) :
   override fun resolveProductCart(requestId: String, cart: ReadableMap?) {
     val callback = cartCallbacks.remove(requestId) ?: return
     if (cart == null) {
-      callback.onError("Product cart is empty or null")
+      callback.onError("Product cart is empty")
       return
     }
     callback.onSuccess(cartFromMap(cart))
+  }
+
+  override fun rejectProductCart(requestId: String, errorText: String) {
+    val callback = cartCallbacks.remove(requestId) ?: return
+    callback.onError(errorText)
   }
 
   private fun dispatchCartRequest(

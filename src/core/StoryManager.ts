@@ -129,6 +129,12 @@ export class StoryManager extends StoryEvents {
         }
       } catch (e) {
         console.error(e);
+        const errorText =
+          e instanceof Error ? e.message : typeof e === 'string' ? e : '';
+        if (errorText) {
+          NativeGoodsEvents.rejectProductCart(requestId, errorText);
+          return;
+        }
       }
       NativeGoodsEvents.resolveProductCart(requestId, cart);
     };

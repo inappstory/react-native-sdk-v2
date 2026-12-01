@@ -26,6 +26,9 @@ export interface Spec extends TurboModule {
    */
   resolveProductCart(requestId: string, cart: Object | null): void;
 
+  /** Answer a pending cart request with an error message. */
+  rejectProductCart(requestId: string, errorText: string): void;
+
   readonly getGoodsObject: CodegenTypes.EventEmitter<EventDTO>;
   readonly goodItemSelected: CodegenTypes.EventEmitter<EventDTO>;
   readonly productCartUpdate: CodegenTypes.EventEmitter<EventDTO>;

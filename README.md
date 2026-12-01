@@ -714,6 +714,16 @@ storyManager.onProductCartClicked((event: any) => {
 });
 ```
 
+To report a cart failure, throw an `Error` from `onUpdate` or `getState`:
+
+```ts
+throw new Error('Not enough items in stock');
+```
+
+Its message is passed to the native SDK on iOS and Android. A rejected string
+is also supported. Returning `null`, or throwing a value without error text,
+retains the existing generic failure.
+
 ### AppVersion override
 
 The app version is used by the platform to enable targeting of stories by app versions.

@@ -129,6 +129,7 @@ jest.mock('../../specs/NativeGoodsEvents', () => ({
     addProductToCache: jest.fn(),
     commitGoods: jest.fn(),
     resolveProductCart: jest.fn(),
+    rejectProductCart: jest.fn(),
   },
 }));
 

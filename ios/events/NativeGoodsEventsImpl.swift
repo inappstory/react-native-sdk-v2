@@ -133,6 +133,20 @@ public class NativeGoodsEventsImpl: NSObject {
     }
   }
 
+  @objc public func rejectProductCart(_ requestId: String, errorText: String) {
+    DispatchQueue.main.async { [weak self] in
+      guard let self,
+        let complete = self.cartCompletes.removeValue(forKey: requestId)
+      else { return }
+      let error = NSError(
+        domain: "InappstorySdk",
+        code: 0,
+        userInfo: [NSLocalizedDescriptionKey: errorText]
+      )
+      complete(.failure(error))
+    }
+  }
+
   private func storeCartComplete(
     _ complete: @escaping (Result<InAppStorySDK.ProductCart, Error>) -> Void
   ) -> String {

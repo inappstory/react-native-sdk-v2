@@ -1,5 +1,5 @@
 {
-  "exclude": ["lib"],
+  "exclude": ["**/build", "lib"],
   "compilerOptions": {
     "rootDir": ".",
     "paths": {

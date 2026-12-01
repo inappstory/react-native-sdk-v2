@@ -89,6 +89,14 @@ If a *new* mutant survives, treat it as a missing assertion, not as noise.
 
 ## Manual QA — native and UI
 
+### Product cart errors
+
+On iOS and Android, configure product cart handlers and verify both `onUpdate`
+and `getState`: successful carts resolve normally, `null` keeps the generic
+failure, and `throw new Error('cart unavailable')` passes `cart unavailable`
+to the native SDK. Verify iOS `NSError.localizedDescription` and Android
+`onError` receive the same text.
+
 ### Android grid measurement regression
 
 Run on a connected Android device/emulator (no API key or network required):

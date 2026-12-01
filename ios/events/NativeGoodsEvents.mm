@@ -57,6 +57,11 @@ RCT_EXPORT_METHOD(resolveProductCart:(nonnull NSString *)requestId
   [[NativeGoodsEventsImpl shared] resolveProductCart:requestId cart:cart];
 }
 
+RCT_EXPORT_METHOD(rejectProductCart:(nonnull NSString *)requestId
+                          errorText:(nonnull NSString *)errorText) {
+  [[NativeGoodsEventsImpl shared] rejectProductCart:requestId errorText:errorText];
+}
+
 RCT_EXPORT_METHOD(addProductToCache:(nonnull NSString *)sku
                               title:(nonnull NSString *)title
                            subtitle:(nonnull NSString *)subtitle
