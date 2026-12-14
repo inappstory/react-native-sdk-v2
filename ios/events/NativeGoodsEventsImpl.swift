@@ -8,8 +8,7 @@ public class NativeGoodsEventsImpl: NSObject {
 
   @objc public static let shared = NativeGoodsEventsImpl()
 
-  // Filled from addProductToCache after JS resolves the SKUs; flushed to the
-  // SDK in commitGoods. Mirrors Android's goodsCache/goodsCallback.
+  // Stores goods returned for SKU requests.
   private var goodsCache: [GoodObject] = []
   private var goodsComplete: GoodsComplete?
 

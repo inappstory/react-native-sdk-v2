@@ -30,14 +30,17 @@ export const BannerCarousel = forwardRef<BannerViewRef, BannerCarouselProps>(
       style,
       onScroll,
       onPlaceLoaded,
+      onBannerHide,
     },
     ref
   ) => {
-    const { viewStyle, handlePlaceLoaded } = useBannerViewProps({
-      height,
-      style,
-      onPlaceLoaded,
-    });
+    const { viewStyle, handlePlaceLoaded, handleBannerHide } =
+      useBannerViewProps({
+        height,
+        style,
+        onPlaceLoaded,
+        onBannerHide,
+      });
     const handleScroll = useEventCallback(
       (e: { nativeEvent: { index: number } }) => onScroll?.(e.nativeEvent.index)
     );
@@ -55,6 +58,7 @@ export const BannerCarousel = forwardRef<BannerViewRef, BannerCarouselProps>(
         style={viewStyle}
         onScroll={handleScroll}
         onPlaceLoaded={handlePlaceLoaded}
+        onBannerHide={handleBannerHide}
       />
     );
   }

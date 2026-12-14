@@ -20,13 +20,10 @@ export interface Spec extends TurboModule {
 
   commitGoods(): void;
 
-  /**
-   * Answer a pending productCartUpdate/productCartGetState request.
-   * cart=null reports an error to the native SDK.
-   */
+  /** Resolves a pending cart request. */
   resolveProductCart(requestId: string, cart: Object | null): void;
 
-  /** Answer a pending cart request with an error message. */
+  /** Rejects a pending cart request. */
   rejectProductCart(requestId: string, errorText: string): void;
 
   readonly getGoodsObject: CodegenTypes.EventEmitter<EventDTO>;

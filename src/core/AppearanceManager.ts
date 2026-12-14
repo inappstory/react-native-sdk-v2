@@ -88,13 +88,10 @@ export declare type StoriesListOptions = Partial<{
 
   extraCss: string;
 
-  // setCallback ?
   handleStoryLinkClick: (payload: StoriesListClickEvent) => void;
 
   handleStartLoad: (loaderContainer: HTMLElement) => void;
   handleStopLoad: (loaderContainer: HTMLElement) => void;
-
-  // handleClickOnStory?: (event: StoriesListClickEvent) => void,
 }>;
 
 export declare type StoriesListCardOptions = Partial<{
@@ -178,7 +175,6 @@ export class AppearanceManager {
     hasShare: false,
   };
   loadingPlaceholders: LoadingPlaceholders = {};
-  //TODO: Migrate the APIs from JS to Native
 
   setCommonOptions(options: AppearanceManagerCommonOptions) {
     this.commonOptions = deepmerge(this.commonOptions, options);

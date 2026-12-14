@@ -165,7 +165,7 @@ describe('reinit', () => {
       false,
       ['a']
     );
-    // tags and lang must survive the native state reset
+    // Tags and language survive the state reset.
     expect(native.setLang).toHaveBeenLastCalledWith('ru');
   });
 

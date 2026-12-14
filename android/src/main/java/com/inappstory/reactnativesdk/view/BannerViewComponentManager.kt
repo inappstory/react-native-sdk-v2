@@ -16,8 +16,7 @@ class BannerViewComponentViewManager : SimpleViewManager<BannerViewComponent>() 
         return BannerViewComponent(reactContext)
     }
 
-    // Prop setters only store values on the view. The appearance is rebuilt and
-    // applied once in onAfterUpdateTransaction, after the whole batch is set.
+    // Apply appearance after all props are updated.
 
     @ReactProp(name = "placeId")
     fun setPlaceId(view: BannerViewComponent, placeId: String) {
@@ -59,6 +58,11 @@ class BannerViewComponentViewManager : SimpleViewManager<BannerViewComponent>() 
         view.applyAppearanceAndLoad()
     }
 
+    override fun onDropViewInstance(view: BannerViewComponent) {
+        view.dispose()
+        super.onDropViewInstance(view)
+    }
+
     override fun getCommandsMap(): Map<String, Int> {
         return mapOf(
             "pause" to 1,
@@ -96,6 +100,7 @@ class BannerViewComponentViewManager : SimpleViewManager<BannerViewComponent>() 
         return MapBuilder.builder<String, Any>()
             .put("onScroll", MapBuilder.of("registrationName", "onScroll"))
             .put("onPlaceLoaded", MapBuilder.of("registrationName", "onPlaceLoaded"))
+            .put("onBannerHide", MapBuilder.of("registrationName", "onBannerHide"))
             .build() as MutableMap<String, Any>
     }
 }

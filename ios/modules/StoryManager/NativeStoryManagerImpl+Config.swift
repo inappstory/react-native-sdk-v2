@@ -3,7 +3,7 @@ import Foundation
 @_spi(IAS_API) import InAppStorySDK
 import React
 
-// User/session config: identity, tags, lang, placeholders, sound, options, cache.
+// Apply user and session configuration.
 extension NativeStoryManagerImpl {
   @objc public func setSendStatistics(_ enabled: Bool) {
     DispatchQueue.main.async {
@@ -39,9 +39,7 @@ extension NativeStoryManagerImpl {
     }
   }
 
-  // Tags go through the SettingsAPI methods only: `InAppStory.shared.settings` is a
-  // computed property over a struct, so `settings?.tags = ...` desugars into a full
-  // settings reassignment (session setter) instead of a point update.
+  // Apply tags through SettingsAPI.
   @objc public func setTags(_ tags: [String]) {
     DispatchQueue.main.async {
       InAppStory.shared.setTags(tags)

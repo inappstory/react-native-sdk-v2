@@ -18,19 +18,11 @@ type StoryValueEvent<N extends string> = StoryEvent<
   { index: number; value: boolean }
 >;
 
-/**
- * The listener half of the manager: every `on*` method is a thin subscription
- * to one native event stream. Kept apart from the imperative API so
- * `StoryManager` stays about state and native calls.
- *
- * Every subscription made here is kept on the instance so `destroy()` can drop
- * them: a manager recreated on login/logout must not leave the old one's
- * listeners firing.
- */
+/** Provides native event subscriptions for StoryManager. */
 export abstract class StoryEvents {
   private subscriptions: EventSubscription[] = [];
 
-  /** Subscribe to one native event and keep the handle for `destroy()`. */
+  /** Subscribes to a native event. */
   protected subscribe(
     module: any,
     moduleName: string,
@@ -42,11 +34,7 @@ export abstract class StoryEvents {
     );
   }
 
-  /**
-   * Drop every native subscription this instance made. Call it before
-   * replacing a manager (new apiKey/userId/tags), otherwise each new instance
-   * adds another listener and one CTA click is handled N times.
-   */
+  /** Removes all native event subscriptions. */
   destroy(): void {
     this.subscriptions.forEach((subscription) => subscription.remove());
     this.subscriptions = [];

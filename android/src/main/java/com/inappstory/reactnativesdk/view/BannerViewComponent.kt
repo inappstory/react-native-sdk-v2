@@ -5,6 +5,7 @@ import com.inappstory.reactnativesdk.appearance.AppearanceManagerImpl
 import com.inappstory.sdk.banners.BannerCarouselNavigationCallback
 import com.inappstory.sdk.banners.BannerData
 import com.inappstory.sdk.banners.BannerPlaceLoadCallback
+import com.inappstory.sdk.banners.IBannerHideCallback
 import com.inappstory.sdk.banners.ui.carousel.BannerCarousel
 import android.annotation.SuppressLint
 import com.facebook.react.bridge.Arguments
@@ -15,8 +16,7 @@ import kotlin.math.roundToInt
 class BannerViewComponent(context: ThemedReactContext) : BannerPlaceComponent(context) {
     private val bannerCarousel: BannerCarousel = BannerCarousel(activityContext)
 
-    // Props received from React. Stored as-is and turned into appearance in
-    // applyAppearanceAndLoad(), which runs once per update transaction.
+    // Store props until appearance is applied.
     var placeId: String? = null
     var shouldLoop: Boolean? = null
     var sideInset: Float? = null
@@ -24,6 +24,8 @@ class BannerViewComponent(context: ThemedReactContext) : BannerPlaceComponent(co
     var trailingInset: Float? = null
     var interItemSpacing: Float? = null
     var cornerRadius: Float? = null
+    private val placeState = BannerPlaceState()
+    @Volatile private var generation = 0
 
     init {
         bannerCarousel.layoutParams = LayoutParams(
@@ -34,9 +36,7 @@ class BannerViewComponent(context: ThemedReactContext) : BannerPlaceComponent(co
         registerCallbacks()
     }
 
-    // Bridge the carousel's native callbacks to React direct events. Mirrors the
-    // iOS BannerView (onScroll / onPlaceLoaded). onActionWith is not wired yet —
-    // the Android SDK only exposes it as a global callback.
+    // Forward carousel callbacks to JS.
     private fun registerCallbacks() {
         bannerCarousel.navigationCallback(object : BannerCarouselNavigationCallback {
             override fun onPageScrolled(
@@ -53,28 +53,49 @@ class BannerViewComponent(context: ThemedReactContext) : BannerPlaceComponent(co
             }
         })
 
+    }
+
+    private fun registerLoadCallback(currentGeneration: Int) {
         bannerCarousel.loadCallback(object : BannerPlaceLoadCallback() {
             override fun bannerPlaceLoaded(
                 size: Int,
                 bannerData: MutableList<BannerData>,
                 widgetHeight: Int
             ) {
-                emitPlaceLoaded(id, size, widgetHeight)
+                val loadedBanners = bannerData.toList()
+                post {
+                    if (generation != currentGeneration) return@post
+                    val count = if (size > 0 && loadedBanners.isNotEmpty()) size else 0
+                    val hiddenBanner = placeState.update(loadedBanners)
+                    emitPlaceLoaded(id, count, if (count == 0) 0 else widgetHeight)
+                    hiddenBanner
+                        ?.takeIf { isBannerFromPlace(it, placeId) }
+                        ?.let { emitBannerHidden(id, it) }
+                }
             }
 
             override fun loadError() {}
 
             override fun bannerLoaded(bannerId: Int, isFirst: Boolean) {}
-
             override fun bannerLoadError(bannerId: Int, isFirst: Boolean) {}
+        })
+
+        bannerCarousel.bannerHideCallback(object : IBannerHideCallback {
+            override fun bannerIsHidden(bannerData: BannerData?, widgetHeight: Int) {
+                post {
+                    if (generation != currentGeneration) return@post
+                    if (!isBannerFromPlace(bannerData, placeId)) return@post
+                    val size = placeState.remove(bannerData) ?: return@post
+                    emitPlaceLoaded(id, size, widgetHeight)
+                    emitBannerHidden(id, bannerData)
+                }
+            }
         })
     }
 
-    // Called once from the view manager's onAfterUpdateTransaction, after the
-    // whole batch of props has been written. The appearance is immutable, so we
-    // rebuild it from scratch and (re)load the banners.
+    // Rebuild appearance and reload banners after props update.
     fun applyAppearanceAndLoad() {
-        // sideInset applies to both sides; leading/trailing override per side.
+        // Apply side spacing.
         val prevOffset = (leadingInset ?: sideInset)?.roundToInt()
         val nextOffset = (trailingInset ?: sideInset)?.roundToInt()
 
@@ -90,13 +111,19 @@ class BannerViewComponent(context: ThemedReactContext) : BannerPlaceComponent(co
         appearanceManager.csBannerCarouselInterface(appearance)
         bannerCarousel.setAppearanceManager(appearanceManager)
 
-        placeId?.let {
-            bannerCarousel.setPlaceId(it)
-            bannerCarousel.loadBanners()
-        }
+        generation++
+        val currentGeneration = generation
+        placeState.reset(placeId)
+        registerLoadCallback(currentGeneration)
+        bannerCarousel.setPlaceId(placeId)
+        if (placeId != null) bannerCarousel.loadBanners()
     }
 
     override fun refresh() {
+        generation++
+        val currentGeneration = generation
+        placeState.reset(placeId)
+        registerLoadCallback(currentGeneration)
         bannerCarousel.loadBanners(true)
     }
     
@@ -118,5 +145,12 @@ class BannerViewComponent(context: ThemedReactContext) : BannerPlaceComponent(co
 
     fun showBannerWith(index: Int) {
         bannerCarousel.showByIndex(index)
+    }
+
+    fun dispose() {
+        generation++
+        bannerCarousel.loadCallback(null)
+        bannerCarousel.bannerHideCallback(null)
+        placeState.reset(null)
     }
 }

@@ -146,7 +146,7 @@ describe('goods flow', () => {
         oldPrice: '2',
       }))
     );
-    // create() subscribed to getGoodsObject; fire it like native would.
+    // Emit the goods event.
     const nativeHandler = (NativeGoodsEvents.getGoodsObject as jest.Mock).mock
       .calls[0]![0];
     nativeHandler({ body: { skus: ['sku1', 'sku2'] } });

@@ -57,7 +57,7 @@ describe('CTA handling', () => {
   it('native handleCTA event reaches the registered handler', () => {
     const handler = jest.fn();
     manager.storyLinkClickHandler = handler;
-    // create() subscribed to handleCTA; grab that native handler and fire it.
+    // Emit the CTA event.
     const nativeHandler = (NativeSystemEvents.handleCTA as jest.Mock).mock
       .calls[0]![0];
     nativeHandler({ body: { url: 'https://x', action: 'button' } });

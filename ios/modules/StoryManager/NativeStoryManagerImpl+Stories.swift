@@ -7,7 +7,6 @@ import React
 extension NativeStoryManagerImpl {
   @objc
   public func onFavoriteCell() {
-    // NativeStoryManager.emitter.sendEvent(withName: "favoriteCellDidSelect", body: [])
   }
   @objc public func removeFromFavorite(_ storyID: String) {
     DispatchQueue.main.async {
@@ -100,9 +99,7 @@ extension NativeStoryManagerImpl {
         resolve(false)
         return
       }
-      // tags: nil keeps the SDK settings' tags; [] sends an empty list; a
-      // non-empty array overrides tags for this request only. Targeting is
-      // enabled by using this method regardless of the tags value.
+      // Null tags keep settings; an array overrides tags for this request.
       cancellationTokenMap[operationId] = InAppStory.shared.showStoryWithTargeting(
         with: storyID,
         from: vc,

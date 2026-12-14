@@ -10,8 +10,7 @@ const story = (storyID: number, extra: object = {}) => ({
 const state = () => useFeedStore.getState();
 const feed = (name: string) => (state() as any)[`feeds_${name}`];
 
-// Keep only the actions: the store mutates its own arrays and never drops
-// `feeds_*` keys on its own, so each test starts from a fresh replaced state.
+// Reset store actions for each test.
 const { clearUpdate, addEvent, clearFeed, addToFeed, replaceInFeed } = state();
 
 beforeEach(() => {
@@ -57,7 +56,7 @@ describe('addToFeed', () => {
     state().addToFeed('main', [story(1)]);
     state().addToFeed('main', [story(1, { opened: true })]);
     expect(feed('main')).toHaveLength(1);
-    // dedup wins over the newer payload — replaceInFeed is the update path.
+    // Dedupe wins over a newer payload.
     expect(feed('main')[0].opened).toBe(false);
   });
 
@@ -153,8 +152,7 @@ describe('clearFeed', () => {
 });
 
 describe('immutability', () => {
-  // Components select feeds by key; a mutated array keeps its identity and the
-  // selector would miss the change.
+  // Replacing state keeps feed updates visible.
   it('gives the feed a new array on every write', () => {
     state().addToFeed('main', [story(1)]);
     const first = feed('main');

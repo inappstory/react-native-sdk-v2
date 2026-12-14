@@ -152,6 +152,13 @@ yarn example ios      # and: yarn example android
       `changeSound(true)` unmutes at runtime.
 - [ ] `BannerCarousel` and `BannerGrid` render; grid height follows
       `widgetHeight`, refresh works, and banner events arrive in JS.
+- [ ] A banner closed from WebView content disappears from every active
+      `BannerCarousel`, `BannerList`, and `BannerGrid` placement for that user.
+      The originating place's `onBannerHide` receives its data and
+      `onPlaceLoaded` reports the updated size/height (`(0, 0)` after the final
+      banner).
+- [ ] `showIAMById` and `showIAMByIdWithTargeting` open an IAM by alias on
+      Android 1.27.0+ and iOS 1.29.11+.
 - [ ] `BannerGrid` defaults to two columns; `columnCount={1}` and
       `columnCount={3}` change the layout on both platforms. Changing the prop
       at runtime recalculates auto-height, including an incomplete final row.

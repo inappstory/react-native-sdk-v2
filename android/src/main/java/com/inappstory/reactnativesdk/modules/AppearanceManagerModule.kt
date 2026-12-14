@@ -148,7 +148,7 @@ class AppearanceManagerModule(private val reactContext: ReactApplicationContext)
     this.appearanceManager?.csRefreshIcon(getImageID(image));
   }
 
-  // ponytail: Android SDK has no separate goods refresh icon; iOS-only. No-op for spec parity.
+  // No-op: Android has no separate goods refresh icon.
   override fun setRefreshGoodsImage(image: String) {
     Log.d("AppearanceManagerModule", "setRefreshGoodsImage (no-op on Android)")
   }

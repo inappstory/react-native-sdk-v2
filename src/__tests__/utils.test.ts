@@ -57,15 +57,14 @@ describe('applyPlaceholders', () => {
 });
 
 describe('subscribeNativeEvent', () => {
-  // Records which emitter instance served each subscription, so the module
-  // level emitter cache can be asserted.
+  // Track the emitter used by each subscription.
   const addListener = jest.fn(function (this: any, event: string) {
     return { remove: jest.fn(), event, emitter: this };
   });
 
   beforeEach(() => {
     jest.clearAllMocks();
-    // NativeEventEmitter refuses a null native module on iOS.
+    // A null native module is rejected.
     for (const name of ['LegacyMod', 'LegacyMod2', 'CachedMod', 'OtherMod']) {
       (NativeModules as any)[name] = {
         addListener: jest.fn(),

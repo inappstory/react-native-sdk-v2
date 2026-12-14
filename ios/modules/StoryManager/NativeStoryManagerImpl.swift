@@ -35,17 +35,15 @@ public class NativeStoryManagerImpl: NSObject {
     rejecter reject: @escaping RCTPromiseRejectBlock
   ) {
     DispatchQueue.main.async {
-      // Logging state is owned by NativeStoryManager.setLoggingEnabled (off by
-      // default); re-apply it here so this init doesn't reset the flag.
+      // Apply the logging state.
       NativeSystemEventsImpl.shared.applyLogging()
-      // the parameter is responsible for displaying the shading under cell headers
+      // Enable card gradients.
       InAppStory.shared.cellGradientEnabled = true
-      // the parameter is responsible for the color of the cell gradient of the unread story.
+      // Set the unread card border color.
       InAppStory.shared.cellBorderColor = UIColor.blue
-      // the parameter is responsible for displaying the bottom panel in the story card (likes, favorites and share)
-      // additionally should be configured in the console
+      // Apply panel settings.
       InAppStory.shared.panelSettings = NativeAppearanceManagerImpl.shared.panelSettings
-      // the parameter is responsible for animation of the reader display when you tap on a story cell
+      // Set the reader presentation style.
       InAppStory.shared.presentationStyle = .zoom
 
       InAppStoryAPI.shared.plaform = ExternalPlatforms.reactNative

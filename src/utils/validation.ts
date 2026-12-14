@@ -2,7 +2,7 @@ const USER_ID_MAX_BYTES = 255;
 const TAGS_MAX_COUNT = 100;
 const TAG_PATTERN = /^[\p{L}\p{N}][\p{L}\p{N}_-]*$/u;
 
-/** UTF-8 byte length without TextEncoder (not guaranteed on Hermes). */
+/** Gets the UTF-8 byte length. */
 export function byteLength(value: string): number {
   return encodeURIComponent(value).replace(/%[0-9A-F]{2}/gi, ' ').length;
 }
@@ -17,7 +17,7 @@ export function assertUserIdLength(userId: string): string {
   return userId;
 }
 
-/** Keeps the first 100 valid tags and logs discarded input. */
+/** Keeps the first 100 valid tags. */
 export function sanitizeTags(tags: string[]): string[] {
   const validTags = tags.filter((tag) => {
     if (TAG_PATTERN.test(tag)) return true;
@@ -34,7 +34,7 @@ export function sanitizeTags(tags: string[]): string[] {
   return validTags.slice(0, TAGS_MAX_COUNT);
 }
 
-/** Request-specific tag overrides still reject invalid input as a whole. */
+/** Validates tag overrides. */
 export function tagsAreValid(tags: string[]): boolean {
   return sanitizeTags(tags).length === tags.length;
 }

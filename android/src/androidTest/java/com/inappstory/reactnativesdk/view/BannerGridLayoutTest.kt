@@ -275,7 +275,7 @@ class BannerGridLayoutTest {
             try {
                 test(host, container, grid)
             } finally {
-                // Synthetic rows are plain layouts, not SDK BannerGridRow instances.
+                // Synthetic rows are plain layouts.
                 grid.removeAllViews()
                 host.dispose()
             }

@@ -1,6 +1,5 @@
 /// <reference types="jest" />
-// The hook only wraps subscribeFeedStore in a useEffect; running the effect
-// eagerly keeps this a unit test with no renderer involved.
+// Exercise the subscription hook without a renderer.
 jest.mock('react', () => ({ useEffect: (effect: () => void) => effect() }));
 
 jest.mock('../specs/NativeStoryManager', () => ({
@@ -16,8 +15,7 @@ jest.mock('../specs/NativeFeedEvents', () => ({
   default: { storyReaderWillShow: jest.fn(() => ({ remove: jest.fn() })) },
 }));
 
-// `subscribeFeedStore` is guarded by a module-level flag, so every test needs a
-// fresh module registry to exercise the first-subscription path.
+// Reset the module registry for each subscription test.
 const load = () => {
   let api!: {
     useNativeFeedEvents: () => void;
@@ -76,7 +74,7 @@ describe('useNativeFeedEvents', () => {
     });
     onListUpdate({ feed: 'main', list: 'l1', stories: [{ storyID: 3 }] });
 
-    // The feed key joins feed and list: two lists of one feed stay separate.
+    // Keep lists of the same feed separate.
     const feed = (store.getState() as any).feeds_main_l1;
     expect(feed.map((s: any) => s.storyID)).toEqual([3]);
   });
@@ -128,7 +126,7 @@ describe('useNativeFeedEvents', () => {
       'storyUpdate',
       'storyReaderWillShow',
     ]);
-    // Wall-clock timestamps, not negated or zeroed ones.
+    // Validate event timestamps.
     for (const event of store.getState().events) {
       expect(event.time).toBeGreaterThan(1e12);
       expect(event.time).toBeLessThanOrEqual(Date.now());

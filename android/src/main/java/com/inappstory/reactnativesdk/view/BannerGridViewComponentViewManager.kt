@@ -80,5 +80,6 @@ class BannerGridViewComponentViewManager : SimpleViewManager<BannerGridViewCompo
     override fun getExportedCustomDirectEventTypeConstants(): MutableMap<String, Any> =
         MapBuilder.builder<String, Any>()
             .put("onPlaceLoaded", MapBuilder.of("registrationName", "onPlaceLoaded"))
+            .put("onBannerHide", MapBuilder.of("registrationName", "onBannerHide"))
             .build() as MutableMap<String, Any>
 }

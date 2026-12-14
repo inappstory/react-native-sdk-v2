@@ -79,8 +79,7 @@ class StoryManagerModule(var reactContext: ReactApplicationContext) :
   var favoritesApi: InAppStoryAPI? = null;
   var TAG: String = "IAS_SDK_API";
 
-  // Last favorites set seen via updateFavoriteItemData. Used to avoid reloading
-  // (and looping) when the SDK re-reports the same set.
+  // Last favorites set seen by the SDK.
   private var lastFavoriteIds: Set<Int>? = null
 
   private val pendingFavoritesCount = mutableListOf<Promise>()
@@ -110,7 +109,7 @@ class StoryManagerModule(var reactContext: ReactApplicationContext) :
       ArrayList(tags.toArrayList().map { it.toString() }),
       this.api as InAppStoryAPI
     )
-    // Main feed is subscribed per carousel via createSubscriberList(feed, uniqueId);
+    // Subscribe to the main feed.
     if (isFirstInit) {
       this.subscribeLists(this.favoritesApi as InAppStoryAPI, "favorites")
     }
@@ -177,7 +176,6 @@ class StoryManagerModule(var reactContext: ReactApplicationContext) :
     this.api?.storyList?.load(
       feed, uniqueId, true, false, this.ias?.getTags()
     )
-    //this.api.getStories()
   }
 
   override fun getFavoriteStories(feed: String) {
@@ -262,9 +260,7 @@ class StoryManagerModule(var reactContext: ReactApplicationContext) :
     Log.d(TAG, "showSingleWithTargeting")
     reactContext.runOnUiQueueThread {
       try {
-        // tags == null keeps the current SDK settings' tags; an empty or
-        // non-empty list overrides tags for this request only. Targeting is
-        // enabled by calling showStoryWithTargeting regardless of tags.
+        // Null tags keep settings; a list overrides tags for this request.
         val tagsList = tags?.toArrayList()?.map { it.toString() }
         val ias = this.ias ?: run {
           promise.resolve(false)
@@ -327,12 +323,7 @@ class StoryManagerModule(var reactContext: ReactApplicationContext) :
     Log.d(TAG, "showIAMById")
     reactContext.runOnUiQueueThread {
       try {
-        val id = iamID.toIntOrNull() ?: run {
-          promise.resolve(false)
-          return@runOnUiQueueThread
-        }
-        val settings =
-          InAppMessageOpenSettings().id(id).showOnlyIfLoaded(onlyPreloaded)
+        val settings = buildInAppMessageOpenSettingsById(iamID, onlyPreloaded)
 
         val fragment = NativeOverlayFragment(
           ias = this.ias,
@@ -362,16 +353,9 @@ class StoryManagerModule(var reactContext: ReactApplicationContext) :
     Log.d(TAG, "showIAMByIdWithTargeting")
     reactContext.runOnUiQueueThread {
       try {
-        // useTargeting() enables server-side targeting for "by id" requests
-        // even when no tag override is passed (tags == null keeps the current
-        // SDK settings' tags). A non-null list overrides tags for this request.
-        val id = iamID.toIntOrNull() ?: run {
-          promise.resolve(false)
-          return@runOnUiQueueThread
-        }
+        // Enable targeting; null tags keep settings.
         var settings =
-          InAppMessageOpenSettings().id(id).showOnlyIfLoaded(onlyPreloaded)
-            .useTargeting()
+          buildInAppMessageOpenSettingsById(iamID, onlyPreloaded).useTargeting()
         if (tags != null) {
           settings = settings.tags(tags.toArrayList().map { it.toString() })
         }
@@ -569,7 +553,6 @@ class StoryManagerModule(var reactContext: ReactApplicationContext) :
 
   override fun onFavoriteCell() {
     val payload: WritableMap = Arguments.createMap()
-    //sendEvent(reactContext, "favoriteCellDidSelect", payload)
   }
 
   override fun setImagesPlaceholders(placeholders: ReadableMap) {
@@ -590,9 +573,7 @@ class StoryManagerModule(var reactContext: ReactApplicationContext) :
 
    override fun selectStoryCellWith(storyID: String, feed: String, uniqueId: String) {
         Log.d("InappstorySdkModule", "selectStoryCellWith uniqueId: $uniqueId")
-        // TurboModule void methods run on the JS thread; opening the reader
-        // launches an Activity and must happen on the UI thread (iOS dispatches
-        // the same call to the main queue).
+        // Open the reader on the UI thread.
         reactContext.runOnUiQueueThread {
           this.api?.storyList?.openStoryReader(
               reactContext.currentActivity,
@@ -658,8 +639,7 @@ class StoryManagerModule(var reactContext: ReactApplicationContext) :
     }
   }
 
-  // Single source for the JS story payload — updateStoryData (one story) and
-  // updateStoriesData (the list) build the exact same shape.
+  // Build the shared story payload.
   private fun storyPayload(
     story: StoryAPIData,
     payloadFeed: String,
@@ -700,8 +680,7 @@ class StoryManagerModule(var reactContext: ReactApplicationContext) :
         Log.e(TAG, "aspect ratio return $aspectRatio ")
         Log.e(TAG, "updateStoryData: $story")
 
-        // JS keys the store by `feed + '_' + list`. Match iOS: main feed ->
-        // feed=<slug>, list="feed"; favorites -> feed="default", list="favorites".
+        // Build the feed and list store key.
         val payloadFeed = if (feed == "favorites") "default" else feed
         val payloadList = if (feed == "favorites") "favorites" else "feed"
 
@@ -710,7 +689,6 @@ class StoryManagerModule(var reactContext: ReactApplicationContext) :
         if (BuildConfig.IS_NEW_ARCHITECTURE_ENABLED) emitOnStoryUpdate(payload)
         else sendLegacyEvent("onStoryUpdate", payload)
 
-        //sendEvent(getReactApplicationContext(), "storyUpdate", payload)
       }
 
       override fun updateStoriesData(
@@ -736,14 +714,10 @@ class StoryManagerModule(var reactContext: ReactApplicationContext) :
         payload.putArray("stories", Arguments.makeNativeArray(storiesList));
         payload.putString("feed", payloadFeed)
         payload.putString("list", payloadList)
-        //map.putString("key1", "Value1");
         if (BuildConfig.IS_NEW_ARCHITECTURE_ENABLED) emitOnStoryListUpdate(payload)
         else sendLegacyEvent("onStoryListUpdate", payload)
 
-        // The SDK only downloads covers for previews reported as visible. For the
-        // main feed JS does this via setVisibleWith; the favorites cell never
-        // reports visibility, so mark the loaded favorites visible here to make
-        // their covers download (arriving later via updateStoryData).
+        // Mark favorites visible so covers can load.
         if (feed == "favorites") {
           inAppStoryAPI.storyList.updateVisiblePreviews(stories.map { it.id }, "favorites")
         }
@@ -765,3 +739,8 @@ class StoryManagerModule(var reactContext: ReactApplicationContext) :
     })
   }
 }
+
+internal fun buildInAppMessageOpenSettingsById(
+  iamID: String,
+  onlyPreloaded: Boolean
+) = InAppMessageOpenSettings().id(iamID).showOnlyIfLoaded(onlyPreloaded)

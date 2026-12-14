@@ -41,7 +41,7 @@ export class StoryManager extends StoryEvents {
 
   protected readonly cta = new CTAHandler();
 
-  /** Resolves once the native SDK has been initialised with the current config. */
+  /** Waits for the native SDK initialization. */
   private nativeReady: Promise<void>;
 
   constructor(config: StoryManagerConfig) {
@@ -92,13 +92,7 @@ export class StoryManager extends StoryEvents {
     this.nativeReady = this.reinit();
   }
 
-  /**
-   * Native -> JS bridges that are not `on*` listeners the app registers, but
-   * plumbing the manager always needs: CTA routing, goods and the product
-   * cart. Lives in the constructor so it is wired on every construction path,
-   * not only `create()` — `new StoryManager()` plus `setApiKey()` initialises
-   * native just as well and used to leave these unsubscribed.
-   */
+  /** Sets up internal native event bridges. */
   private setupJsEventBridge(): void {
     this.subscribe(
       NativeGoodsEvents,
@@ -203,10 +197,7 @@ export class StoryManager extends StoryEvents {
     NativeIamEvents.setupIamEvents();
   }
 
-  /**
-   * The recommended entry point: same as `new StoryManager(config)`, but waits
-   * for the native SDK to finish initialising and rejects if it fails.
-   */
+  /** Creates a manager and waits for initialization. */
   public static async create(
     config: StoryManagerConfig
   ): Promise<StoryManager> {
@@ -266,7 +257,7 @@ export class StoryManager extends StoryEvents {
     NativeStoryManager.setLang(lang);
   }
 
-  /** Runtime sound toggle: true = sound on. */
+  /** Enables or disables sound. */
   changeSound(soundOn: boolean) {
     this.soundEnabled = soundOn;
     NativeStoryManager.changeSound(soundOn);
@@ -277,11 +268,7 @@ export class StoryManager extends StoryEvents {
     NativeStoryManager.setAppVersion(version, build);
   }
 
-  /**
-   * (Re)apply the current config to the native SDK. Returns the pending init
-   * so `create()` can await it; the rejection is also logged here, because the
-   * constructor and the `set*` setters start it without anyone awaiting.
-   */
+  /** Applies the current configuration to the native SDK. */
   private reinit(): Promise<void> {
     this.nativeReady = this.applyNativeConfig();
     this.nativeReady.catch((e) =>
@@ -324,10 +311,7 @@ export class StoryManager extends StoryEvents {
     );
   }
 
-  /**
-   * Runs a native operation that can be aborted while it is loading:
-   * the operationId lets native cancel the pending open.
-   */
+  /** Runs a cancellable native operation. */
   private runCancelable<T>(
     signal: Option<AbortSignal>,
     rejectValue: T,
@@ -366,11 +350,7 @@ export class StoryManager extends StoryEvents {
     });
   }
 
-  /**
-   * Pushes the reader button visibility from an AppearanceManager down to
-   * native before a single-story open. Shared by `showStory` and
-   * `showStoryWithTargeting` so both honour the same override rules.
-   */
+  /** Applies reader appearance options. */
   private applyReaderAppearance(appearanceManager?: AppearanceManager): void {
     const commonOptions = appearanceManager?.commonOptions;
     if (commonOptions?.hasLike) {
@@ -391,17 +371,7 @@ export class StoryManager extends StoryEvents {
     ).then(() => ({ loaded: true }));
   }
 
-  /**
-   * Shows a single story by id with server-side targeting checks (native SDK
-   * iOS >= 1.29.9 / Android >= 1.26.0). Unlike {@link showStory}, the request
-   * is only shown if it passes targeting.
-   *
-   * `tags`:
-   *  - `undefined`/`null` — use the tags from the current SDK settings;
-   *  - `[]` — send an empty tag list;
-   *  - a non-empty array — override tags for this request only, without
-   *    mutating the global SDK settings.
-   */
+  /** Shows a story with targeting. */
   showStoryWithTargeting(
     storyId: string | number,
     tags?: Option<string[]>,
@@ -446,6 +416,7 @@ export class StoryManager extends StoryEvents {
     );
   }
 
+  /** Shows an in-app message by ID or alias. */
   showIAMById(
     id: string,
     onlyPreloaded: boolean,
@@ -456,15 +427,7 @@ export class StoryManager extends StoryEvents {
     );
   }
 
-  /**
-   * Shows an In-App Message by id with server-side targeting checks (native SDK
-   * iOS >= 1.29.9 / Android >= 1.26.0). Targeting is checked on the server even
-   * when the message is already cached.
-   *
-   * `tags` follows the same rules as {@link showStoryWithTargeting}:
-   * `undefined`/`null` uses the current SDK settings' tags, `[]` sends an empty
-   * list, and a non-empty array overrides tags for this request only.
-   */
+  /** Shows a targeted in-app message. */
   showIAMByIdWithTargeting(
     id: string,
     onlyPreloaded: boolean = false,
@@ -522,7 +485,7 @@ export class StoryManager extends StoryEvents {
     return NativeStoryManager.favoritesCount();
   }
 
-  /** Log out the current user (clears user session on the native SDK). */
+  /** Logs out the current user. */
   logout(): void {
     NativeStoryManager.logout();
   }

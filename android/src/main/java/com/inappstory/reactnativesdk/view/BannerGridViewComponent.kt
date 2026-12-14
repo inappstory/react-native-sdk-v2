@@ -11,6 +11,7 @@ import android.widget.FrameLayout
 import com.inappstory.reactnativesdk.appearance.AppearanceManagerImpl
 import com.inappstory.sdk.banners.BannerData
 import com.inappstory.sdk.banners.BannerPlaceLoadCallback
+import com.inappstory.sdk.banners.IBannerHideCallback
 import com.inappstory.sdk.banners.ui.banner.BannerView
 import com.inappstory.sdk.banners.ui.grid.BannerGrid
 import java.util.UUID
@@ -25,6 +26,7 @@ class BannerGridViewComponent(context: ThemedReactContext) : BannerPlaceComponen
     private var boundPlaceId: String? = null
     @Volatile private var disposed = false
     @Volatile private var generation = 0
+    private val placeState = BannerPlaceState()
 
     private data class GridConfiguration(
         val placeId: String?,
@@ -66,6 +68,7 @@ class BannerGridViewComponent(context: ThemedReactContext) : BannerPlaceComponen
         }
         setupHierarchyListener()
         registerLoadCallback()
+        registerHideCallback()
     }
 
     private fun setupHierarchyListener() {
@@ -107,7 +110,11 @@ class BannerGridViewComponent(context: ThemedReactContext) : BannerPlaceComponen
                 val count = if (size > 0 && bannerData.isNotEmpty()) size else 0
                 callbackHandler.post {
                     if (!disposed && generation == currentGeneration) {
+                        val hiddenBanner = placeState.update(bannerData)
                         gridContainer.placeLoaded(count)
+                        hiddenBanner
+                            ?.takeIf { isBannerFromPlace(it, placeId) }
+                            ?.let { emitBannerHidden(id, it) }
                     }
                 }
             }
@@ -126,6 +133,19 @@ class BannerGridViewComponent(context: ThemedReactContext) : BannerPlaceComponen
         })
     }
 
+    private fun registerHideCallback() {
+        bannerGrid.bannerHideCallback(object : IBannerHideCallback {
+            override fun bannerIsHidden(bannerData: BannerData?, widgetHeight: Int) {
+                callbackHandler.post {
+                    if (disposed || !isBannerFromPlace(bannerData, placeId)) return@post
+                    val size = placeState.remove(bannerData) ?: return@post
+                    gridContainer.placeLoaded(size)
+                    emitBannerHidden(id, bannerData)
+                }
+            }
+        })
+    }
+
     fun applyAppearanceAndLoad() {
         if (disposed) return
         val density = resources.displayMetrics.density
@@ -139,7 +159,7 @@ class BannerGridViewComponent(context: ThemedReactContext) : BannerPlaceComponen
             interItemSpacing,
             cornerRadius
         )
-        // A native height event updates Yoga props too; it must not start another load.
+        // Avoid reloading after a height update.
         if (next == configuration) return
         configuration = next
         prepareForLoad()
@@ -197,12 +217,13 @@ class BannerGridViewComponent(context: ThemedReactContext) : BannerPlaceComponen
     private fun prepareForLoad() {
         generation++
         callbackHandler.removeCallbacksAndMessages(null)
+        placeState.reset(placeId)
         gridContainer.reset()
         registerLoadCallback()
     }
 
     private fun unbindPlace() {
-        // SDK teardown nulls a retained model's placeId; retire its pending request identity first.
+        // Retire pending requests before teardown.
         bannerGrid.uniqueId(UUID.randomUUID().toString())
         bannerGrid.setPlaceId(null)
     }
@@ -211,6 +232,8 @@ class BannerGridViewComponent(context: ThemedReactContext) : BannerPlaceComponen
         disposed = true
         callbackHandler.removeCallbacksAndMessages(null)
         bannerGrid.setOnHierarchyChangeListener(null)
+        bannerGrid.bannerHideCallback(null)
+        placeState.reset(null)
         gridContainer.dispose()
         unbindPlace()
         bannerGrid.pauseBanners()

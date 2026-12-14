@@ -21,22 +21,22 @@ let storyManagerConfig: StoryManagerConfig = {
   sendStatistics: true,
 };
 
-//configure StoryManager
+// Configure StoryManager.
 export const createStoryManager = () => {
   const storyManager = new StoryManager(storyManagerConfig);
 
-  // forward native SDK logs to the JS console
+  // Forward SDK logs to the console.
   storyManager.setLoggingEnabled(true);
   storyManager.onLog((entry: LogEntry) => {
     console.log(`[IAS ${entry.level}] ${entry.message ?? ''}`);
   });
 
-  // failure events: session/story/network/request errors
+  // Handle SDK failures.
   storyManager.onFailure((event: { withName: string; body: any }) => {
     console.warn(`[IAS failure] ${event.withName}`, event.body);
   });
 
-  // btn handler
+  // Handle story links.
   storyManager.storyLinkClickHandler = (payload: any) => {
     console.log({ payload });
     if (payload.data.url != null) {
@@ -47,7 +47,7 @@ export const createStoryManager = () => {
   return storyManager;
 };
 
-// configure appearance
+// Configure appearance.
 export const createAppearanceManager = () => {
   return new AppearanceManager()
     .setCommonOptions({
@@ -78,7 +78,6 @@ export const createAppearanceManager = () => {
           padding: '10px 10 10 10',
           fontSize: 14,
           fontWeight: 600,
-          //fontFamily: Platform.OS == 'ios' ? 'Bradley Hand' : 'Comic Sans',
           lineHeight: 14,
           lineClamp: 4,
           textAlign: StoriesListCardTitleTextAlign.LEFT,

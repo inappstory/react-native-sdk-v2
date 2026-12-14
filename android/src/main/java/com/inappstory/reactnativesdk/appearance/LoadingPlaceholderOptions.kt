@@ -26,7 +26,7 @@ data class LoadingPlaceholderOptions(
         super.onMeasure(fillAvailableSpace(widthMeasureSpec), fillAvailableSpace(heightMeasureSpec))
       }
 
-      // The SDK replaces reader loader layout params with WRAP_CONTENT.
+      // The SDK uses wrap-content layout parameters.
       private fun fillAvailableSpace(spec: Int): Int =
         if (View.MeasureSpec.getMode(spec) == View.MeasureSpec.AT_MOST) {
           View.MeasureSpec.makeMeasureSpec(View.MeasureSpec.getSize(spec), View.MeasureSpec.EXACTLY)

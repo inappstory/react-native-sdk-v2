@@ -17,9 +17,7 @@ class FeedEventsModule(reactContext: ReactApplicationContext) :
   companion object {
     const val NAME = "NativeFeedEvents"
 
-    // Bridge so StoryManagerModule's list subscriber (where the Android SDK
-    // surfaces reader open/close) can reach this module's codegen emit*.
-    // Mirrors iOS NativeFeedEventsImpl.shared.
+    // Forward feed subscriptions and reader events to JS.
     @Volatile
     var instance: FeedEventsModule? = null
   }

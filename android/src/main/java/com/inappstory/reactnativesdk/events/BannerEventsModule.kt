@@ -18,8 +18,7 @@ class BannerEventsModule(reactContext: ReactApplicationContext) :
   companion object {
     const val NAME = "NativeBannerEvents"
 
-    // Bridge so StoryManagerModule's setBannerWidgetCallback (registered on the
-    // Android SDK) can reach this module's codegen emit*. Mirrors FeedEventsModule.
+    // Forward banner SDK callbacks to JS.
     @Volatile
     var instance: BannerEventsModule? = null
   }

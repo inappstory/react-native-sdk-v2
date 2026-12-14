@@ -44,7 +44,7 @@ class IamEventsModule(reactContext: ReactApplicationContext) :
     }
   }
 
-  // Body mirrors iOS NativeIamEventsImpl: {id, title, event, extraFields}.
+  // Emits IAM event data.
   private fun iamBody(data: InAppMessageData?): WritableMap =
     Arguments.createMap().apply {
       data?.let {

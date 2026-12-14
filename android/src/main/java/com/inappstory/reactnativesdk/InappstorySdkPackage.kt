@@ -52,74 +52,74 @@ class InappstorySdkPackage : BaseReactPackage() {
       moduleInfos[StoryManagerModule.NAME] = ReactModuleInfo(
         StoryManagerModule.NAME,
         StoryManagerModule.NAME,
-        false,  // canOverrideExistingModule
-        false,  // needsEagerInit
-        false,  // isCxxModule
-        BuildConfig.IS_NEW_ARCHITECTURE_ENABLED // isTurboModule
+        false,
+        false,
+        false,
+        BuildConfig.IS_NEW_ARCHITECTURE_ENABLED
       )
       moduleInfos[AppearanceManagerModule.NAME] = ReactModuleInfo(
         AppearanceManagerModule.NAME,
         AppearanceManagerModule.NAME,
-        false,  // canOverrideExistingModule
-        false,  // needsEagerInit
-        false,  // isCxxModule
-        BuildConfig.IS_NEW_ARCHITECTURE_ENABLED // isTurboModule
+        false,
+        false,
+        false,
+        BuildConfig.IS_NEW_ARCHITECTURE_ENABLED
       )
       moduleInfos[StoriesEventsModule.NAME] = ReactModuleInfo(
         StoriesEventsModule.NAME,
         StoriesEventsModule.NAME,
-        false,  // canOverrideExistingModule
-        false,  // needsEagerInit
-        false,  // isCxxModule
-        BuildConfig.IS_NEW_ARCHITECTURE_ENABLED // isTurboModule
+        false,
+        false,
+        false,
+        BuildConfig.IS_NEW_ARCHITECTURE_ENABLED
       )
       moduleInfos[FeedEventsModule.NAME] = ReactModuleInfo(
         FeedEventsModule.NAME,
         FeedEventsModule.NAME,
-        false,  // canOverrideExistingModule
-        false,  // needsEagerInit
-        false,  // isCxxModule
-        BuildConfig.IS_NEW_ARCHITECTURE_ENABLED // isTurboModule
+        false,
+        false,
+        false,
+        BuildConfig.IS_NEW_ARCHITECTURE_ENABLED
       )
       moduleInfos[BannerEventsModule.NAME] = ReactModuleInfo(
         BannerEventsModule.NAME,
         BannerEventsModule.NAME,
-        false,  // canOverrideExistingModule
-        false,  // needsEagerInit
-        false,  // isCxxModule
-        BuildConfig.IS_NEW_ARCHITECTURE_ENABLED // isTurboModule
+        false,
+        false,
+        false,
+        BuildConfig.IS_NEW_ARCHITECTURE_ENABLED
       )
       moduleInfos[GoodsEventsModule.NAME] = ReactModuleInfo(
         GoodsEventsModule.NAME,
         GoodsEventsModule.NAME,
-        false,  // canOverrideExistingModule
-        false,  // needsEagerInit
-        false,  // isCxxModule
-        BuildConfig.IS_NEW_ARCHITECTURE_ENABLED // isTurboModule
+        false,
+        false,
+        false,
+        BuildConfig.IS_NEW_ARCHITECTURE_ENABLED
       )
       moduleInfos[SystemEventsModule.NAME] = ReactModuleInfo(
         SystemEventsModule.NAME,
         SystemEventsModule.NAME,
-        false,  // canOverrideExistingModule
-        false,  // needsEagerInit
-        false,  // isCxxModule
-        BuildConfig.IS_NEW_ARCHITECTURE_ENABLED // isTurboModule
+        false,
+        false,
+        false,
+        BuildConfig.IS_NEW_ARCHITECTURE_ENABLED
       )
       moduleInfos[GameEventsModule.NAME] = ReactModuleInfo(
         GameEventsModule.NAME,
         GameEventsModule.NAME,
-        false,  // canOverrideExistingModule
-        false,  // needsEagerInit
-        false,  // isCxxModule
-        BuildConfig.IS_NEW_ARCHITECTURE_ENABLED // isTurboModule
+        false,
+        false,
+        false,
+        BuildConfig.IS_NEW_ARCHITECTURE_ENABLED
       )
       moduleInfos[IamEventsModule.NAME] = ReactModuleInfo(
         IamEventsModule.NAME,
         IamEventsModule.NAME,
-        false,  // canOverrideExistingModule
-        false,  // needsEagerInit
-        false,  // isCxxModule
-        BuildConfig.IS_NEW_ARCHITECTURE_ENABLED // isTurboModule
+        false,
+        false,
+        false,
+        BuildConfig.IS_NEW_ARCHITECTURE_ENABLED
       )
       moduleInfos
     }

@@ -17,10 +17,7 @@ export type BannerGridProps = BannerCommonProps & {
   columnSpacing?: number;
   /** Vertical space between grid rows (dp). Defaults to `interItemSpacing`. */
   rowSpacing?: number;
-  /**
-   * Fixed widget height (dp). When omitted, the widget adopts the height
-   * reported by the native SDK after loading its banners.
-   */
+  /** Fixed widget height in dp. */
   height?: number;
 };
 
@@ -41,6 +38,7 @@ export const BannerGrid = forwardRef<BannerGridRef, BannerGridProps>(
       height,
       style,
       onPlaceLoaded,
+      onBannerHide,
     },
     ref
   ) => {
@@ -63,11 +61,13 @@ export const BannerGrid = forwardRef<BannerGridRef, BannerGridProps>(
       loadedHeight?.placeId === placeId ? loadedHeight.height : undefined;
     const resolvedHeight =
       height ?? (hasExplicitHeight ? undefined : contentHeight);
-    const { viewStyle, handlePlaceLoaded } = useBannerViewProps({
-      height: resolvedHeight,
-      style,
-      onPlaceLoaded,
-    });
+    const { viewStyle, handlePlaceLoaded, handleBannerHide } =
+      useBannerViewProps({
+        height: resolvedHeight,
+        style,
+        onPlaceLoaded,
+        onBannerHide,
+      });
     const handleLoaded = useEventCallback(
       (event: { nativeEvent: { size: number; widgetHeight: number } }) => {
         if (!hasExplicitHeight) {
@@ -94,6 +94,7 @@ export const BannerGrid = forwardRef<BannerGridRef, BannerGridProps>(
         cornerRadius={cornerRadius}
         style={viewStyle}
         onPlaceLoaded={handleLoaded}
+        onBannerHide={handleBannerHide}
       />
     );
   }
