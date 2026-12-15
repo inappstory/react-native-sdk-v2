@@ -15,8 +15,13 @@ import java.util.UUID
 import kotlin.math.roundToInt
 
 @SuppressLint("ViewConstructor")
-class BannerViewComponent(context: ThemedReactContext) : BannerPlaceComponent(context) {
-    private val bannerCarousel: BannerCarousel = BannerCarousel(activityContext)
+class BannerViewComponent internal constructor(
+    context: ThemedReactContext,
+    private val bannerCarousel: BannerCarousel =
+        BannerCarousel(checkNotNull(context.currentActivity) {
+            "An Activity is required to create a banner view"
+        })
+) : BannerPlaceComponent(context) {
 
     // Store props until appearance is applied.
     var placeId: String? = null
@@ -164,8 +169,8 @@ class BannerViewComponent(context: ThemedReactContext) : BannerPlaceComponent(co
     }
 
     private fun unbindPlace() {
-        bannerCarousel.uniqueId(UUID.randomUUID().toString())
         bannerCarousel.setPlaceId(null)
+        bannerCarousel.uniqueId(UUID.randomUUID().toString())
         boundPlaceId = null
     }
 
