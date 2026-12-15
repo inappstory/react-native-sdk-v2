@@ -13,9 +13,9 @@ Pod::Spec.new do |s|
   s.platforms    = { :ios => min_ios_version_supported }
   s.source       = { :git => "https://github.com/inappstory/react-native-sdk-v2.git", :tag => "#{s.version}" }
 
-  s.source_files = "ios/**/*.{h,m,mm,cpp,swift}"
+  s.source_files = "ios/{events,modules,support,views}/**/*.{h,m,mm,cpp,swift}"
   s.exclude_files = "ios/generated/**/*"
-  s.private_header_files = "ios/**/*.h"
+  s.private_header_files = "ios/{events,modules,support,views}/**/*.h"
   s.vendored_frameworks = "ios/vendor/InAppStorySDK.xcframework"
 
   if respond_to?(:install_modules_dependencies, true)
