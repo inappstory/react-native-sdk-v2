@@ -128,6 +128,10 @@ dp padding, the recycled-card radius workaround, pending-load disposal, and
 retiring SDK request identities before reloading or clearing the place binding.
 The shared loading-placeholder tests also cover the list factory.
 
+The `BannerActivityContextTest` class additionally guards banner widget
+construction and disposal. In particular, Android carousel teardown must be
+idempotent and must not pass `null` to the SDK's `loadCallback`.
+
 ### Example app
 
 Run against the example app on **both** platforms; a JS-only change still needs
@@ -251,3 +255,5 @@ existing tags first.
    array.
 3. `replaceInFeed` used to bump `update` only when it replaced a story, so a
    story arriving via `onStoryUpdate` before its list update stayed invisible.
+4. Android `BannerCarousel.dispose()` passed `null` to the SDK's non-null-safe
+   `loadCallback`, so unmounting a carousel crashed the app.

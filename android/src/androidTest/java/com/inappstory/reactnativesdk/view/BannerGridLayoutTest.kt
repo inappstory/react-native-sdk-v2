@@ -11,6 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.math.roundToInt
 
 @RunWith(AndroidJUnit4::class)
 class BannerGridLayoutTest {
@@ -21,7 +22,7 @@ class BannerGridLayoutTest {
 
             assertEquals(282, grid.measuredHeight)
             assertEquals(282, grid.height)
-            assertEquals(268, grid.getChildAt(1).bottom)
+            assertEquals(268, grid.getChildAt(3).bottom)
         }
     }
 
@@ -115,6 +116,7 @@ class BannerGridLayoutTest {
     @Test
     fun doesNotReloadForHeightOnlyPropTransactions() {
         withGrid { host, container, grid ->
+            val loadedHeight = 264 + (8f * host.resources.displayMetrics.density).roundToInt()
             host.placeId = "grid-test"
             host.applyAppearanceAndLoad()
             measureAndLayout(host, 0)
@@ -122,22 +124,23 @@ class BannerGridLayoutTest {
             container.onContentLoaded = { size, height -> notifications.add(size to height) }
             container.placeLoaded(4)
             measureAndLayout(host, 150)
-            assertEquals(listOf(4 to 282), notifications)
+            assertEquals(listOf(4 to loadedHeight), notifications)
 
             repeat(10) {
                 host.applyAppearanceAndLoad()
-                measureAndLayout(host, 282)
+                measureAndLayout(host, loadedHeight)
             }
             grid.getChildAt(1).layoutParams.height = 180
             grid.requestLayout()
-            measureAndLayout(host, 282)
-            assertEquals(listOf(4 to 282, 4 to 342), notifications)
+            measureAndLayout(host, loadedHeight)
+            assertEquals(listOf(4 to loadedHeight, 4 to loadedHeight + 60), notifications)
         }
     }
 
     @Test
     fun refreshWaitsForWidthAndNewMetadata() {
         withGrid { host, container, _ ->
+            val loadedHeight = 264 + (8f * host.resources.displayMetrics.density).roundToInt()
             val notifications = mutableListOf<Pair<Int, Int>>()
             container.onContentLoaded = { size, height -> notifications.add(size to height) }
             host.placeId = "grid-test"
@@ -149,12 +152,12 @@ class BannerGridLayoutTest {
             container.placeLoaded(4)
             measureAndLayout(host, 150)
             host.refresh()
-            measureAndLayout(host, 282)
-            assertEquals(listOf(4 to 282), notifications)
+            measureAndLayout(host, loadedHeight)
+            assertEquals(listOf(4 to loadedHeight), notifications)
 
             container.placeLoaded(4)
-            measureAndLayout(host, 282)
-            assertEquals(listOf(4 to 282, 4 to 282), notifications)
+            measureAndLayout(host, loadedHeight)
+            assertEquals(listOf(4 to loadedHeight, 4 to loadedHeight), notifications)
         }
     }
 
@@ -259,23 +262,17 @@ class BannerGridLayoutTest {
             val container = host.getChildAt(0) as BannerGridContentLayout
             val grid = container.getChildAt(0) as BannerGrid
             grid.setPadding(0, 10, 0, 14)
-            repeat(2) { row ->
+            grid.verticalSpacing(18)
+            repeat(4) {
                 grid.addView(
-                    LinearLayout(context).apply {
-                        repeat(2) {
-                            addView(View(context), LinearLayout.LayoutParams(0, 120, 1f))
-                        }
-                    },
-                    LinearLayout.LayoutParams(-1, -2).apply {
-                        topMargin = if (row == 0) 0 else 18
-                    }
+                    View(context),
+                    LinearLayout.LayoutParams(0, 120, 1f)
                 )
             }
 
             try {
                 test(host, container, grid)
             } finally {
-                // Synthetic rows are plain layouts.
                 grid.removeAllViews()
                 host.dispose()
             }

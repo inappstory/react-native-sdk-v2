@@ -10,6 +10,8 @@ import com.inappstory.sdk.banners.ui.carousel.BannerCarousel
 import android.annotation.SuppressLint
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.uimanager.ThemedReactContext
+import java.lang.ref.WeakReference
+import java.util.UUID
 import kotlin.math.roundToInt
 
 @SuppressLint("ViewConstructor")
@@ -24,7 +26,9 @@ class BannerViewComponent(context: ThemedReactContext) : BannerPlaceComponent(co
     var trailingInset: Float? = null
     var interItemSpacing: Float? = null
     var cornerRadius: Float? = null
+    private var boundPlaceId: String? = null
     private val placeState = BannerPlaceState()
+    @Volatile private var disposed = false
     @Volatile private var generation = 0
 
     init {
@@ -38,6 +42,7 @@ class BannerViewComponent(context: ThemedReactContext) : BannerPlaceComponent(co
 
     // Forward carousel callbacks to JS.
     private fun registerCallbacks() {
+        val owner = WeakReference(this)
         bannerCarousel.navigationCallback(object : BannerCarouselNavigationCallback {
             override fun onPageScrolled(
                 position: Int,
@@ -48,29 +53,34 @@ class BannerViewComponent(context: ThemedReactContext) : BannerPlaceComponent(co
             }
 
             override fun onPageSelected(position: Int, total: Int) {
+                val host = owner.get() ?: return
+                if (host.disposed) return
                 val payload = Arguments.createMap().apply { putInt("index", position) }
-                emitEvent(id, "onScroll", payload)
+                host.emitEvent(host.id, "onScroll", payload)
             }
         })
 
     }
 
     private fun registerLoadCallback(currentGeneration: Int) {
+        val owner = WeakReference(this)
         bannerCarousel.loadCallback(object : BannerPlaceLoadCallback() {
             override fun bannerPlaceLoaded(
                 size: Int,
                 bannerData: MutableList<BannerData>,
                 widgetHeight: Int
             ) {
+                val host = owner.get() ?: return
+                if (host.disposed) return
                 val loadedBanners = bannerData.toList()
-                post {
-                    if (generation != currentGeneration) return@post
+                host.post {
+                    if (host.disposed || host.generation != currentGeneration) return@post
                     val count = if (size > 0 && loadedBanners.isNotEmpty()) size else 0
-                    val hiddenBanner = placeState.update(loadedBanners)
-                    emitPlaceLoaded(id, count, if (count == 0) 0 else widgetHeight)
+                    val hiddenBanner = host.placeState.update(loadedBanners)
+                    host.emitPlaceLoaded(host.id, count, if (count == 0) 0 else widgetHeight)
                     hiddenBanner
-                        ?.takeIf { isBannerFromPlace(it, placeId) }
-                        ?.let { emitBannerHidden(id, it) }
+                        ?.takeIf { isBannerFromPlace(it, host.placeId) }
+                        ?.let { host.emitBannerHidden(host.id, it) }
                 }
             }
 
@@ -82,12 +92,14 @@ class BannerViewComponent(context: ThemedReactContext) : BannerPlaceComponent(co
 
         bannerCarousel.bannerHideCallback(object : IBannerHideCallback {
             override fun bannerIsHidden(bannerData: BannerData?, widgetHeight: Int) {
-                post {
-                    if (generation != currentGeneration) return@post
-                    if (!isBannerFromPlace(bannerData, placeId)) return@post
-                    val size = placeState.remove(bannerData) ?: return@post
-                    emitPlaceLoaded(id, size, widgetHeight)
-                    emitBannerHidden(id, bannerData)
+                val host = owner.get() ?: return
+                if (host.disposed) return
+                host.post {
+                    if (host.disposed || host.generation != currentGeneration) return@post
+                    if (!isBannerFromPlace(bannerData, host.placeId)) return@post
+                    val size = host.placeState.remove(bannerData) ?: return@post
+                    host.emitPlaceLoaded(host.id, size, widgetHeight)
+                    host.emitBannerHidden(host.id, bannerData)
                 }
             }
         })
@@ -95,6 +107,7 @@ class BannerViewComponent(context: ThemedReactContext) : BannerPlaceComponent(co
 
     // Rebuild appearance and reload banners after props update.
     fun applyAppearanceAndLoad() {
+        if (disposed) return
         // Apply side spacing.
         val prevOffset = (leadingInset ?: sideInset)?.roundToInt()
         val nextOffset = (trailingInset ?: sideInset)?.roundToInt()
@@ -115,42 +128,55 @@ class BannerViewComponent(context: ThemedReactContext) : BannerPlaceComponent(co
         val currentGeneration = generation
         placeState.reset(placeId)
         registerLoadCallback(currentGeneration)
+        if (boundPlaceId != placeId) unbindPlace()
         bannerCarousel.setPlaceId(placeId)
+        boundPlaceId = placeId
         if (placeId != null) bannerCarousel.loadBanners()
     }
 
     override fun refresh() {
+        if (disposed) return
         generation++
         val currentGeneration = generation
         placeState.reset(placeId)
         registerLoadCallback(currentGeneration)
         bannerCarousel.loadBanners(true)
     }
-    
+
     fun pause() {
-        bannerCarousel.pauseAutoscroll()
+        if (!disposed) bannerCarousel.pauseAutoscroll()
     }
 
     fun resume() {
-        bannerCarousel.resumeAutoscroll()
+        if (!disposed) bannerCarousel.resumeAutoscroll()
     }
 
     fun showNext() {
-        bannerCarousel.showNext()
+        if (!disposed) bannerCarousel.showNext()
     }
 
     fun showPrevious() {
-        bannerCarousel.showPrevious()
+        if (!disposed) bannerCarousel.showPrevious()
     }
 
     fun showBannerWith(index: Int) {
-        bannerCarousel.showByIndex(index)
+        if (!disposed) bannerCarousel.showByIndex(index)
+    }
+
+    private fun unbindPlace() {
+        bannerCarousel.uniqueId(UUID.randomUUID().toString())
+        bannerCarousel.setPlaceId(null)
+        boundPlaceId = null
     }
 
     fun dispose() {
+        if (disposed) return
+        disposed = true
         generation++
-        bannerCarousel.loadCallback(null)
+        bannerCarousel.pauseAutoscroll()
+        bannerCarousel.navigationCallback(null)
         bannerCarousel.bannerHideCallback(null)
         placeState.reset(null)
+        unbindPlace()
     }
 }

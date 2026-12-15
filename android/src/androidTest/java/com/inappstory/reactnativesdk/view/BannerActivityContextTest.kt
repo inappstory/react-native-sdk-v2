@@ -26,21 +26,33 @@ internal fun bannerTestReactContext(context: Context): ThemedReactContext {
 @RunWith(AndroidJUnit4::class)
 class BannerActivityContextTest {
     @Test
+    fun disposesCarouselWithoutCrashing() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            val carousel = BannerViewComponent(bannerTestReactContext(context))
+
+            carousel.dispose()
+            carousel.dispose()
+        }
+    }
+
+    @Test
     fun createsSdkWidgetsWithTheCurrentActivity() {
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             val context = InstrumentationRegistry.getInstrumentation().targetContext
             val reactContext = bannerTestReactContext(context)
             val activity = checkNotNull(reactContext.currentActivity)
 
-            val carousel = BannerViewComponentViewManager().createViewInstance(reactContext)
-            val list = BannerListViewComponentViewManager().createViewInstance(reactContext)
-            val grid = BannerGridViewComponentViewManager().createViewInstance(reactContext)
+            val carousel = BannerViewComponent(reactContext)
+            val list = BannerListViewComponent(reactContext)
+            val grid = BannerGridViewComponent(reactContext)
             try {
                 assertSame(reactContext, carousel.context)
                 assertSame(activity, carousel.getChildAt(0).context)
                 assertSame(activity, list.getChildAt(0).context)
                 assertSame(activity, (grid.getChildAt(0) as BannerGridContentLayout).getChildAt(0).context)
             } finally {
+                carousel.dispose()
                 list.dispose()
                 grid.dispose()
             }
@@ -53,7 +65,7 @@ class BannerActivityContextTest {
             val context = InstrumentationRegistry.getInstrumentation().targetContext
             val reactContext = ThemedReactContext(BridgeReactContext(context), context, null, -1)
             val error = assertThrows(IllegalStateException::class.java) {
-                BannerViewComponentViewManager().createViewInstance(reactContext)
+                BannerViewComponent(reactContext)
             }
             assertEquals("An Activity is required to create a banner view", error.message)
         }
