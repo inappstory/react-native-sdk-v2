@@ -86,6 +86,9 @@ class StoryManagerModule(var reactContext: ReactApplicationContext) :
 
   private val cancellationTokenMap = ConcurrentHashMap<String, CancellationToken>()
 
+  @Volatile
+  private var activeReaderUniqueId: String? = null
+
   override fun initWith(
     apiKey: String, userID: String, userIdSign: String?, sandbox: Boolean,
     cacheSize: String?, anonymous: Boolean, tags: ReadableArray, promise: Promise
@@ -724,17 +727,21 @@ class StoryManagerModule(var reactContext: ReactApplicationContext) :
       }
 
       override fun storyIsOpened(storyId: Int) {
+        activeReaderUniqueId = uniqueId
         Log.e(TAG, "$feed storyIsOpened: $storyId")
       }
 
       override fun readerIsClosed() {
+        if (activeReaderUniqueId != uniqueId) return
+        activeReaderUniqueId = null
         Log.e(TAG, "$feed readerIsClosed")
-        FeedEventsModule.instance?.emitReaderDidClose(feed)
+        FeedEventsModule.instance?.emitReaderDidClose(feed, "list")
       }
 
       override fun readerIsOpened() {
+        if (activeReaderUniqueId != uniqueId) return
         Log.e(TAG, "$feed readerIsOpened")
-        FeedEventsModule.instance?.emitReaderWillShow(feed)
+        FeedEventsModule.instance?.emitReaderWillShow(feed, "list")
       }
     })
   }

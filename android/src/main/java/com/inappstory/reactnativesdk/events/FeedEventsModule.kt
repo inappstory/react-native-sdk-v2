@@ -43,10 +43,10 @@ class FeedEventsModule(reactContext: ReactApplicationContext) :
     super.invalidate()
   }
 
-  fun emitReaderWillShow(feed: String?) {
+  fun emitReaderWillShow(feed: String?, type: String) {
     val body: WritableMap = Arguments.createMap().apply {
       putString("feed", feed)
-      putString("type", "list")
+      putString("type", type)
     }
     val payload: WritableMap = Arguments.createMap().apply {
       putString("withName", "storyReaderWillShow")
@@ -56,10 +56,10 @@ class FeedEventsModule(reactContext: ReactApplicationContext) :
     else sendLegacyEvent("storyReaderWillShow", payload)
   }
 
-  fun emitReaderDidClose(feed: String?) {
+  fun emitReaderDidClose(feed: String?, type: String) {
     val body: WritableMap = Arguments.createMap().apply {
       putString("feed", feed)
-      putString("type", "list")
+      putString("type", type)
     }
     val payload: WritableMap = Arguments.createMap().apply {
       putString("withName", "storyReaderDidClose")
