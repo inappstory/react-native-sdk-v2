@@ -9,8 +9,7 @@ export type EventDTO = {
 export interface Spec extends TurboModule {
   setupFeedEvents(): void;
 
-  // Favorites changes reach JS through onStoryListUpdate with list="favorites",
-  // so there is no separate favourites event here.
+  // Favorites use the story list update event.
   readonly storyReaderWillShow: CodegenTypes.EventEmitter<EventDTO>;
   readonly storyReaderDidClose: CodegenTypes.EventEmitter<EventDTO>;
 }

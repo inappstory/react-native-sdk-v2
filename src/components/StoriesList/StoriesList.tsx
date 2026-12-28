@@ -50,7 +50,7 @@ interface StoriesListProps {
   onLoadEnd: (listLoadStatus: ListLoadStatus) => void;
 }
 
-/** Stable identity, so an unloaded feed does not retrigger store subscribers. */
+/** Builds a stable feed entry. */
 const EMPTY_STORIES: Story[] = [];
 
 const DEFAULT_VERTICAL_PADDING = 16;

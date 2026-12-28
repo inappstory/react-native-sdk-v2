@@ -149,6 +149,17 @@ describe('promise rejection paths', () => {
     );
   });
 
+  it('showIAMById forwards an alias unchanged', async () => {
+    await expect(manager.showIAMById('welcome_offer', false)).resolves.toBe(
+      true
+    );
+    expect(native.showIAMById).toHaveBeenCalledWith(
+      'welcome_offer',
+      false,
+      expect.any(String)
+    );
+  });
+
   it('showGame delegates straight to native without an operationId', async () => {
     await expect(manager.showGame('g1')).resolves.toBe(true);
     expect(native.showGame).toHaveBeenCalledWith('g1');

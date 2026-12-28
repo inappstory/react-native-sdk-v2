@@ -31,6 +31,7 @@ class BannerListViewComponent(
     private var manuallyPaused = false
     @Volatile private var generation = 0
     @Volatile private var disposed = false
+    private val placeState = BannerPlaceState()
 
     private data class ListConfiguration(
         val placeId: String?,
@@ -58,7 +59,7 @@ class BannerListViewComponent(
     }
 
     internal fun applyBannerRadius(item: View) {
-        // SDK 1.26.0 binds recycled list cards with a hard-coded 16dp radius.
+        // Apply the SDK card radius.
         val banner = if (item is BannerView) item
         else item.findViewById<BannerView>(com.inappstory.sdk.R.id.bannerView)
         banner?.setBannerRadius(cornerRadius * resources.displayMetrics.density)
@@ -84,6 +85,7 @@ class BannerListViewComponent(
         generation++
         callbackHandler.removeCallbacksAndMessages(null)
         pendingLoad = true
+        placeState.reset(placeId)
     }
 
     private fun loadWhenSized() {
@@ -124,13 +126,17 @@ class BannerListViewComponent(
             ) {
                 val count = if (size > 0 && bannerData.isNotEmpty()) size else 0
                 dispatch { host ->
+                    val hiddenBanner = host.placeState.update(bannerData)
                     val payload = Arguments.createMap().apply {
                         putInt("size", count)
-                        // Like Flutter: SDK -1/-2 are layout constants, not content heights.
+                        // SDK height constants are layout values.
                         putDouble("widgetHeight", 0.0)
                     }
                     host.rContext.getJSModule(RCTEventEmitter::class.java)
                         .receiveEvent(host.id, "onPlaceLoaded", payload)
+                    hiddenBanner
+                        ?.takeIf { isBannerFromPlace(it, host.placeId) }
+                        ?.let { host.emitBannerHidden(host.id, it) }
                 }
             }
 
@@ -149,7 +155,7 @@ class BannerListViewComponent(
     }
 
     private fun unbindPlace() {
-        // SDK teardown nulls a retained model's placeId; retire its pending request identity first.
+        // Retire pending requests before teardown.
         bannerList.uniqueId(UUID.randomUUID().toString())
         bannerList.setPlaceId(null)
     }
@@ -194,6 +200,7 @@ class BannerListViewComponent(
         callbackHandler.removeCallbacksAndMessages(null)
         bannerList.pauseBanners()
         bannerList.removeOnChildAttachStateChangeListener(childListener)
+        placeState.reset(null)
         unbindPlace()
     }
 }

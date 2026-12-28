@@ -74,7 +74,7 @@ extension NativeStoryManagerImpl {
     )
   }
 
-  // tags are unused on iOS (preloadBanners has no tags parameter); kept to mirror the shared spec.
+  // Tags are not used for banner preloading.
   @objc public func preloadBannerPlace(
     _ placeId: String,
     tags: [String]?,
@@ -126,8 +126,7 @@ extension NativeStoryManagerImpl {
         "titleColor": storyData.titleColor,
         "opened": storyData.opened,
         "hasAudio": storyData.hasAudio,
-        // Covers arrive async here; must match the list-level callback's
-        // feed/list so they land in feeds_default_favorites, not the main feed.
+        // Add covers to the favorites feed.
         "list": "favorites",
         "feed": "default",
         "aspectRatio": self.favoriteStoriesAPI.cellRatio,

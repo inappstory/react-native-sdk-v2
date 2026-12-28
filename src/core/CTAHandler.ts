@@ -3,10 +3,7 @@ import { isFunction } from '../utils/isFunction';
 import { CTASource } from '../types/CTA';
 import type { CTAPayload } from '../types/CTA';
 
-/**
- * Turns a native CTA event into a `{ src, srcRef, data }` callback payload and
- * routes it to the app's handler, falling back to opening the url itself.
- */
+/** Handles CTA callbacks and URL actions. */
 export class CTAHandler {
   private handler?: Function;
 

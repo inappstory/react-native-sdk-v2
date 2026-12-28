@@ -248,7 +248,7 @@ describe('setStoriesListOptions — card title padding', () => {
 
   it('falls back to zeros and logs when padding cannot be parsed', () => {
     const error = jest.spyOn(console, 'error').mockImplementation(() => {});
-    // parse-css-sides throws on an empty string.
+    // Empty strings throw a parse error.
     expect(paddingOf({ card: { title: { padding: '' } } })).toEqual({
       paddingTop: 0,
       paddingRight: 0,

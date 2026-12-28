@@ -30,9 +30,7 @@ extension NativeStoryManagerImpl {
     resolve: @escaping RCTPromiseResolveBlock,
     rejecter reject: @escaping RCTPromiseRejectBlock
   ) {
-    // Unlike showIAMById, targeting is checked on the server even when the IAM
-    // is already cached. tags: nil uses SDK settings' tags; [] is an empty
-    // list; a non-empty array overrides tags for this request only.
+    // Targeting is checked for cached and uncached messages.
     showIAM(operationId: operationId, resolve: resolve) { container, completion in
       InAppStory.shared.showInAppMessageWithTargeting(
         id: iamID,

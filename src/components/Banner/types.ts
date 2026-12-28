@@ -1,4 +1,5 @@
 import type { StyleProp, ViewStyle } from 'react-native';
+import type { BannerData } from '../../types/BannerData';
 
 export type BannerCommonProps = {
   placeId?: string;
@@ -9,6 +10,7 @@ export type BannerCommonProps = {
   trailingInset?: number;
   style?: StyleProp<ViewStyle>;
   onPlaceLoaded?: (size: number, widgetHeight: number) => void;
+  onBannerHide?: (banner: BannerData | null) => void;
 };
 
 export type BannerBaseRef = {

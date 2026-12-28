@@ -4,7 +4,7 @@ import type { AppearanceManager } from '../../core/AppearanceManager';
 import type { CardBorderOptions } from './cardGeometry';
 import type { CardTitleOptions } from './StoryCellTitle';
 
-/** Theme of a card in one state — a card has a closed and an opened one. */
+/** Theme for one card state. */
 export type CardStateOptions = {
   border?: CardBorderOptions & { color?: string };
   opacity?: number;
@@ -28,20 +28,16 @@ export type StoriesListAppearance = {
   bottomPadding?: number;
 };
 
-/** Used when the theme leaves the border out entirely. */
+/** Default border options. */
 export const NO_BORDER = { width: 0, gap: 0, color: 'transparent' } as const;
 
-/**
- * `AppearanceManager.storiesListOptions` is an untyped deep-merged bag. This is
- * the shape the list actually reads out of it, once the manager has normalised
- * the CSS-ish values the host app passed in.
- */
+/** Returns normalized list appearance options. */
 export const getListAppearance = (
   appearanceManager: AppearanceManager
 ): StoriesListAppearance =>
   appearanceManager.storiesListOptions as StoriesListAppearance;
 
-/** Picks the card theme matching the story's read state. */
+/** Returns the card theme for the story state. */
 export const getCardState = (
   card: CardOptions,
   isOpened: boolean

@@ -6,11 +6,7 @@ import UIKit
 
 class BannerView: UIView {
 
-  // On the New Architecture (Fabric) the view is created by the legacy
-  // view-manager interop and is NOT registered in the Paper UIManager's
-  // viewRegistry, so resolving it by reactTag through `addUIBlock` fails.
-  // We keep our own reactTag -> view registry to dispatch commands reliably
-  // on both architectures.
+  // Keep a reactTag registry for both architectures.
   private final class WeakRef {
     weak var view: BannerView?
     init(_ view: BannerView) { self.view = view }
@@ -30,6 +26,7 @@ class BannerView: UIView {
   private var manuallyPaused = false
   private var generation = 0
   private var configuration: BannerConfiguration?
+  private var bannerHideObserver: NSObjectProtocol?
 
   private struct BannerConfiguration: Equatable {
     let placeId: String
@@ -46,6 +43,7 @@ class BannerView: UIView {
 
   @objc var onScroll: RCTDirectEventBlock?
   @objc var onPlaceLoaded: RCTDirectEventBlock?
+  @objc var onBannerHide: RCTDirectEventBlock?
 
   @objc var placeId: NSString = "default" {
     didSet {
@@ -114,6 +112,24 @@ class BannerView: UIView {
   init(frame: CGRect = .zero, layoutType: IASBannersAppearance.LayoutType) {
     self.layoutType = layoutType
     super.init(frame: frame)
+    bannerHideObserver = NotificationCenter.default.addObserver(
+      forName: NativeBannerEventsImpl.bannerDidHide,
+      object: nil,
+      queue: .main
+    ) { [weak self] notification in
+      guard let self, let bannerData = notification.object as? IASBannerData else {
+        return
+      }
+      guard bannerData.placeID == self.placeId as String else { return }
+      self.onBannerHide?([
+        "bannerData": [
+          "id": (bannerData.id as Any?) ?? NSNull(),
+          "bannerPlace": (bannerData.placeID as Any?) ?? NSNull(),
+          "payload": NSNull(),
+          "extraFields": (bannerData.extraFields as Any?) ?? NSNull(),
+        ],
+      ])
+    }
   }
 
   required init?(coder: NSCoder) {
@@ -135,6 +151,9 @@ class BannerView: UIView {
   }
 
   deinit {
+    if let bannerHideObserver {
+      NotificationCenter.default.removeObserver(bannerHideObserver)
+    }
     _bannersView?.bannersDidUpdated = nil
     _bannersView?.bannersDidScroll = nil
     _bannersView?.pause()
@@ -184,15 +203,6 @@ class BannerView: UIView {
       columnCount: self.columnCount
     )
     createBannerView()
-    //    guard let bannersView = _bannersView else { return }
-    //    _view?.addSubview(_bannersView!)
-    ////    NSLayoutConstraint.activate([
-    ////      bannersView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-    ////      bannersView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-    ////      bannersView.topAnchor.constraint(equalTo: view.topAnchor),
-    ////      bannersView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-    ////    ])
-    //    _bannersView?.create()
   }
 
   func setBannerAppearance(_ appearance: IASBannersAppearance) {

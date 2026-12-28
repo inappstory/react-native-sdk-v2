@@ -82,31 +82,31 @@ export const storyManagerConfig: StoryManagerConfig = {
 export const createStoryManager = (config: StoryManagerConfig = storyManagerConfig) => {
   const storyManager = new StoryManager(config);
 
-  // Enable and forward native SDK logs to JS console
+  // Enable SDK logs.
   storyManager.setLoggingEnabled(true);
   storyManager.onLog((entry: LogEntry) => {
     console.log(`[IAS ${entry.level}] ${entry.message ?? ''}`);
   });
 
-  // Failure events: session / story / network / request errors
+  // Handle SDK failures.
   storyManager.onFailure((event: { withName: string; body: any }) => {
     console.warn(`[IAS failure] ${event.withName}`, event.body);
   });
 
-  // Goods for the goods widget
+  // Return goods for a SKU.
   storyManager.getGoods((skus: string[]) => {
-    // TODO: Fetch goods information
+    // Fetch goods data.
     return skus.map((sku) => ({
-      sku: sku, // item sku
-      title: 'title of ' + sku, // item title for cell
-      subtitle: 'subtitle of ' + sku, // item subtitle for cell
-      imageURL: 'URL', // image url for cell
-      price: Number(Math.random() * 1000).toFixed(2), // price value for cell
+      sku,
+      title: 'title of ' + sku,
+      subtitle: 'subtitle of ' + sku,
+      imageURL: 'URL',
+      price: Number(Math.random() * 1000).toFixed(2),
       oldPrice: Number(Math.random() * 1000).toFixed(2),
     }));
   });
 
-  // Button / CTA link handler
+  // Handle CTA links.
   storyManager.storyLinkClickHandler = (payload: any) => {
     console.log('CTA clicked', payload);
     if (payload.data?.url != null) {
@@ -218,7 +218,7 @@ export const FeedScreen = () => {
   const storiesListRef = useRef<StoriesListRef>(null);
 
   useEffect(() => {
-    // Subscribe to reader events
+    // Subscribe to reader events.
     storyManager.onStoryReaderWillShow((event: any) => {
       console.log('Story reader will show:', event);
     });
@@ -263,7 +263,7 @@ If you use favorites, use the `onFavoriteCell` event that fires when the user cl
 
 ```ts
 storyManager.onFavoriteCell(() => {
-  // Navigate to favorites screen
+  // Open favorites.
 });
 ```
 
@@ -296,13 +296,13 @@ To show the favorites cell inside the normal feed, pass `showFavorites={true}`:
 ### Favorite Management Methods
 
 ```ts
-// Get the number of favorite stories
+// Get favorites count.
 const count = await storyManager.favoritesCount();
 
-// Remove a specific story from favorites
+// Remove a favorite.
 storyManager.removeFromFavorite(storyId);
 
-// Clear all favorites
+// Clear favorites.
 storyManager.removeAllFavorites();
 ```
 
@@ -344,11 +344,10 @@ To render custom cells, pass `renderCell` and/or `renderFavoriteCell` to `Storie
 ## Single Story Opening & Onboardings
 
 ```ts
-// Open a single story by ID (supports optional AbortSignal and AppearanceManager)
+// Open a story.
 await storyManager.showStory(storyId, abortSignal, appearanceManager);
 
-// Request a single story with server-side targeting; null/undefined uses the
-// SDK's current tags, [] sends no tags, and an array overrides tags for this request.
+// Open a story with targeting.
 await storyManager.showStoryWithTargeting(
   storyId,
   ['promo'],
@@ -356,13 +355,13 @@ await storyManager.showStoryWithTargeting(
   appearanceManager
 );
 
-// Open a story once (will not open again if already marked as viewed)
+// Open a story once.
 await storyManager.showStoryOnce(storyId, abortSignal);
 
-// Open onboarding stories
+// Open onboardings.
 await storyManager.showOnboardings('onboarding', 1000, ['tag1'], abortSignal);
 
-// Close any currently displayed reader (stories, onboarding, IAM)
+// Close readers.
 storyManager.closeReaders();
 ```
 
@@ -390,6 +389,9 @@ const bannerRef = useRef<BannerViewRef>(null);
   onScroll={(index) => console.log('Banner scrolled to', index)}
   onPlaceLoaded={(size, widgetHeight) =>
     console.log(`Banner loaded: size=${size}, height=${widgetHeight}`)
+  }
+  onBannerHide={(banner) =>
+    console.log('Banner dismissed from WebView:', banner)
   }
 />;
 ```
@@ -458,8 +460,8 @@ const listRef = useRef<BannerListRef>(null);
   />
 </View>;
 
-// Alternatively, use height={400} or style={{ height: 400 }}.
-// Preloading uses the same storyManager.preloadBannerPlace(...) API.
+// Set a fixed height.
+// Preload the banner place.
 listRef.current?.refresh();
 listRef.current?.pause();
 listRef.current?.resume();
@@ -475,11 +477,19 @@ listRef.current?.resume();
 | `interItemSpacing` | `8` | Vertical space between banners, in dp. |
 | `cornerRadius` | `16` | Corner radius of each banner, in dp. |
 | `onPlaceLoaded` | unset | `(size: number, widgetHeight: number) => void`. |
+| `onBannerHide` | unset | `(banner: BannerData \| null) => void`; called after the user closes a banner from WebView content. |
 
 `onPlaceLoaded` retains the Flutter SDK convention: on Android, `widgetHeight`
 is `0` because the native list does not expose its full content height; on iOS,
 it is the full content height, **not** the viewport height. Empty results report
 `(0, 0)`. Do not resize the list using this callback.
+
+When a banner is dismissed from WebView content, the component bound to its
+place sends the updated `onPlaceLoaded` values and calls `onBannerHide` with
+the banner data.
+The close also applies to every active placement and future loads for the
+current user. The callback is supported on Android SDK 1.27.0+ and iOS SDK
+1.29.11+.
 
 The ref exposes `refresh()` (reload content), `pause()` and `resume()` (banner
 playback, not scrolling or taps). An explicit pause persists until resume,
@@ -496,41 +506,42 @@ Listen to banner widget events:
 storyManager.onBannerWidgetEvent((event) => {
   console.log('Widget event:', event.body.name, event.body.data);
   console.log('Banner data:', event.body.bannerData);
-  // event: BannerWidgetEvent, bannerData: BannerData { id, bannerPlace, payload, extraFields }
 });
 ```
 
 ## In-App Messages (IAM)
 
 ```ts
-// Preload In-App Messages
+// Preload in-app messages.
 await storyManager.preloadIAM(['iam_id_1'], ['tag1']);
 
-// Show IAM by ID
-await storyManager.showIAMById('iam_id_1', false, abortSignal);
+// Show an in-app message.
+await storyManager.showIAMById('welcome_offer', false, abortSignal);
 
-// Request an IAM by ID with server-side targeting
+// Show an in-app message with targeting.
 await storyManager.showIAMByIdWithTargeting(
-  'iam_id_1',
+  'welcome_offer',
   false,
   ['promo'],
   abortSignal
 );
 
-// Show IAM by event trigger
+// Show an in-app message by event.
 await storyManager.showIAMByEvent('user_purchased', false, abortSignal);
 
-// Listen to IAM events (showInAppMessage, closeInAppMessage, inAppMessageWidgetEvent)
-// event: InAppMessageEvent, narrowed by event.withName
+// Listen to in-app message events.
 storyManager.onIamEvent((event) => {
   if (event.withName === 'inAppMessageWidgetEvent') {
     console.log(event.body.name, event.body.inAppMessageData.extraFields);
   } else {
-    // InAppMessageData { id, title, event, extraFields }
     console.log(event.withName, event.body.extraFields);
   }
 });
 ```
+
+Aliases are forwarded unchanged to the native SDK. They require Android SDK
+1.27.0+ or iOS SDK 1.29.11+; numeric strings continue to identify messages by
+ID.
 
 Input fields embedded in IAM content (text, email, or telephone) use the
 native SDK's platform input dialog. Configure those fields in the IAM content;
@@ -553,13 +564,13 @@ appearanceManager.setLoadingPlaceholders({
 ## Games
 
 ```ts
-// Preload games
+// Preload games.
 storyManager.preloadGames();
 
-// Open a game by ID
+// Open a game.
 await storyManager.showGame(gameID);
 
-// Listen to game events (startGame, closeGame, eventGame, gameFailure)
+// Listen to game events.
 storyManager.onGameEvent((event) => {
   console.log('Game event', event);
 });
@@ -568,13 +579,13 @@ storyManager.onGameEvent((event) => {
 ## Tags
 
 ```ts
-// Replace tags
+// Replace tags.
 storyManager.setTags(['tag1']);
 
-// Add tags to existing ones
+// Add tags.
 storyManager.addTags(['tag2']);
 
-// Remove specific tags
+// Remove tags.
 storyManager.removeTags(['tag1']);
 ```
 
@@ -602,13 +613,13 @@ storyManager.setImagePlaceholders({
 ## User Session & Cache
 
 ```ts
-// Update user ID and optional HMAC signature
+// Update the user.
 storyManager.setUserId('user-123', 'optional-signature');
 
-// Log out (clears user session on the native SDK)
+// Log out.
 storyManager.logout();
 
-// Clear story and game cache
+// Clear cache.
 storyManager.clearCache();
 ```
 
@@ -618,13 +629,13 @@ storyManager.clearCache();
 appearanceManager.setOverScrollToClose(value);
 appearanceManager.setSwipeToClose(value);
 appearanceManager.setTimerGradientEnable(value);
-appearanceManager.setScrollStyle(value); // 'cover' | 'flat' | 'cube' | 'depth'
-appearanceManager.setPresentationStyle(value); // 'zoom' | 'modal' | 'fade'
+appearanceManager.setScrollStyle(value);
+appearanceManager.setPresentationStyle(value);
 appearanceManager.setReaderBackgroundColor(value);
 appearanceManager.setReaderCornerRadius(value);
 appearanceManager.setCoverQuality(CoverQuality.MEDIUM);
 
-// the close button position is part of the reader options
+// Set the close button position.
 appearanceManager.setStoryReaderOptions({
   closeButtonPosition: StoryReaderCloseButtonPosition.RIGHT,
 });
@@ -644,10 +655,10 @@ appearanceManager.setCommonOptions({
 ## Sound
 
 ```ts
-// To change sound settings
+// Change sound settings.
 storyManager.changeSound(value);
 
-// Get sound status
+// Get sound status.
 const soundEnabled = storyManager.soundEnabled;
 ```
 
@@ -659,13 +670,13 @@ To use the goods widget, pass a function that returns products to `getGoods`:
 
 ```ts
 storyManager.getGoods((skus) => {
-  // TODO: return array of Goods
+  // Return goods data.
   return skus.map((sku) => ({
-    sku: sku, // item sku
-    title: 'title of ' + sku, // item title for cell
-    subtitle: 'subtitle of ' + sku, // item subtitle for cell
-    imageURL: '', // image url for cell
-    price: Number(Math.random() * 1000).toFixed(2), // price value for cell
+    sku,
+    title: 'title of ' + sku,
+    subtitle: 'subtitle of ' + sku,
+    imageURL: '',
+    price: Number(Math.random() * 1000).toFixed(2),
     oldPrice: Number(Math.random() * 1000).toFixed(2),
   }));
 });
@@ -675,7 +686,7 @@ After a goods item is selected:
 
 ```ts
 storyManager.onGoodItemSelected((event: any) => {
-  // User selected event.body.sku SKU
+  // Handle the selected SKU.
 });
 ```
 
@@ -692,7 +703,7 @@ import type {
 
 storyManager.setProductCartHandlers({
   onUpdate: async (offer: ProductCartOffer): Promise<ProductCart | null> => {
-    // Update cart state
+    // Update cart state.
     return {
       offers: [offer],
       price: '99.99',
@@ -700,7 +711,7 @@ storyManager.setProductCartHandlers({
     };
   },
   getState: async (): Promise<ProductCart | null> => {
-    // Return current cart state
+    // Return cart state.
     return {
       offers: [],
       price: '0.00',
@@ -876,16 +887,16 @@ Breaking changes:
 To run the example app in the repository:
 
 ```sh
-# Install dependencies from project root
+# Install dependencies.
 yarn
 
-# Start Metro bundler
+# Start Metro.
 yarn example start
 
-# Run iOS example
+# Run the iOS example.
 yarn example ios
 
-# Run Android example
+# Run the Android example.
 yarn example android
 ```
 ## Contributing

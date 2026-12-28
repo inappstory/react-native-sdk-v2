@@ -17,9 +17,7 @@ class FeedEventsModule(reactContext: ReactApplicationContext) :
   companion object {
     const val NAME = "NativeFeedEvents"
 
-    // Bridge so StoryManagerModule's list subscriber (where the Android SDK
-    // surfaces reader open/close) can reach this module's codegen emit*.
-    // Mirrors iOS NativeFeedEventsImpl.shared.
+    // Forward feed subscriptions and reader events to JS.
     @Volatile
     var instance: FeedEventsModule? = null
   }
@@ -45,10 +43,10 @@ class FeedEventsModule(reactContext: ReactApplicationContext) :
     super.invalidate()
   }
 
-  fun emitReaderWillShow(feed: String?) {
+  fun emitReaderWillShow(feed: String?, type: String) {
     val body: WritableMap = Arguments.createMap().apply {
       putString("feed", feed)
-      putString("type", "list")
+      putString("type", type)
     }
     val payload: WritableMap = Arguments.createMap().apply {
       putString("withName", "storyReaderWillShow")
@@ -58,10 +56,10 @@ class FeedEventsModule(reactContext: ReactApplicationContext) :
     else sendLegacyEvent("storyReaderWillShow", payload)
   }
 
-  fun emitReaderDidClose(feed: String?) {
+  fun emitReaderDidClose(feed: String?, type: String) {
     val body: WritableMap = Arguments.createMap().apply {
       putString("feed", feed)
-      putString("type", "list")
+      putString("type", type)
     }
     val payload: WritableMap = Arguments.createMap().apply {
       putString("withName", "storyReaderDidClose")

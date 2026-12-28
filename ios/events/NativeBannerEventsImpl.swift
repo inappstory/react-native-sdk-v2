@@ -7,6 +7,7 @@ import React
 public class NativeBannerEventsImpl: NSObject {
 
   @objc public static let shared = NativeBannerEventsImpl()
+  static let bannerDidHide = Notification.Name("InAppStory.bannerDidHide")
 
   override init() {
     super.init()
@@ -24,6 +25,11 @@ public class NativeBannerEventsImpl: NSObject {
         break
       case .show:
         break
+      case .hide(let bannerData):
+        NotificationCenter.default.post(
+          name: NativeBannerEventsImpl.bannerDidHide,
+          object: bannerData
+        )
       case .clickOnButton(_, let link):
         NativeSystemEventsImpl.shared.emitCTA(url: link, action: "deeplink")
       case .widgetEvent(let bannerData, let name, let data):

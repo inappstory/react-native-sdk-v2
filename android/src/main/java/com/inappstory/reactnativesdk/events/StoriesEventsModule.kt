@@ -71,9 +71,7 @@ class StoriesEventsModule(reactContext: ReactApplicationContext) :
     }
   }
 
-  // Called from SystemEventsModule's CallToActionCallback for BUTTON clicks
-  // (Android SDK has a single CTA callback slot, registered there).
-  // Body mirrors iOS NativeStoriesEventsImpl clickOnButton.
+  // Emits story button clicks.
   fun emitButtonClick(data: ContentData?, url: String?) {
     val slide = data as? SlideData
     emit("clickOnButton", Arguments.createMap().apply {
@@ -169,7 +167,7 @@ class StoriesEventsModule(reactContext: ReactApplicationContext) :
         widgetEventName: String,
         widgetData: Map<String, String>
       ) {
-        // Body mirrors iOS NativeStoriesEventsImpl storyWidgetEvent.
+        // Emits story widget events.
         emit("storyWidgetEvent", Arguments.createMap().apply {
           putInt("id", slideData.story().id())
           putString("feed", slideData.story().feed())

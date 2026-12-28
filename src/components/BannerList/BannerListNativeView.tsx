@@ -12,6 +12,7 @@ import {
   getCachedNativeView,
 } from '../BannerCarousel/nativeViewCache';
 import type { BannerListRef } from './BannerList';
+import type { BannerData } from '../../types/BannerData';
 
 type Props = {
   placeId: string;
@@ -23,6 +24,9 @@ type Props = {
   style: StyleProp<ViewStyle>;
   onPlaceLoaded: (
     event: NativeSyntheticEvent<{ size: number; widgetHeight: number }>
+  ) => void;
+  onBannerHide: (
+    event: NativeSyntheticEvent<{ bannerData: BannerData | null }>
   ) => void;
 };
 

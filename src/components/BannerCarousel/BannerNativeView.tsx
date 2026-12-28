@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 
 import { cacheNativeView, getCachedNativeView } from './nativeViewCache';
+import type { BannerData } from '../../types/BannerData';
 
 export type BannerNativeViewProps = {
   placeId: string;
@@ -22,6 +23,9 @@ export type BannerNativeViewProps = {
   onScroll: (e: NativeSyntheticEvent<{ index: number }>) => void;
   onPlaceLoaded: (
     e: NativeSyntheticEvent<{ size: number; widgetHeight: number }>
+  ) => void;
+  onBannerHide: (
+    e: NativeSyntheticEvent<{ bannerData: BannerData | null }>
   ) => void;
 };
 
@@ -46,10 +50,7 @@ if (__DEV__ && !cachedView) {
 
 type NativeViewRef = React.ComponentRef<typeof NativeBannerView>;
 
-// Commands are dispatched by name through the renderer, which works on both
-// the legacy (Paper) and the New (Fabric) architecture. On Fabric the legacy
-// view-manager interop matches the command name to the native method and
-// prepends the reactTag for us.
+// Dispatch commands through the renderer on both architectures.
 interface NativeCommands {
   refresh: (viewRef: NativeViewRef) => void;
   pause: (viewRef: NativeViewRef) => void;

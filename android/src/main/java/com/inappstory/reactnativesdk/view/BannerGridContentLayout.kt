@@ -57,7 +57,7 @@ internal class BannerGridContentLayout(context: Context) : FrameLayout(context) 
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
             return
         }
-        // Yoga may give the host zero/loading height. Measure every native row.
+        // Measure native rows.
         content.measure(
             MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)

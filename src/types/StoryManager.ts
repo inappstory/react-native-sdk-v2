@@ -18,7 +18,7 @@ export type StoryManagerConfig = {
     build: number;
   };
   sendStatistics?: boolean;
-  /** Native story cache size. Android-only (iOS SDK manages its cache itself). */
+  /** Native story cache size. */
   cacheSize?: 'small' | 'medium' | 'large';
   /** Anonymous mode: no userId is sent to the backend. */
   anonymous?: boolean;

@@ -40,8 +40,7 @@ class GoodsEventsModule(reactContext: ReactApplicationContext) :
     const val NAME = "NativeGoodsEvents"
   }
 
-  // Filled from the SDK's getSkus callback (JS resolves the SKUs, then pushes
-  // products back via addProductToCache + commitGoods). Mirrors iOS' goodsCache.
+  // Stores goods returned for SKU requests.
   private var goodsCache: ArrayList<GoodsItemData> = ArrayList()
   private var goodsCallback: GetGoodsDataCallback? = null
 

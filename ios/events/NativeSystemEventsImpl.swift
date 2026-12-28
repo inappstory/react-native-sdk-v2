@@ -10,8 +10,7 @@ public class NativeSystemEventsImpl: NSObject {
 
   private var handleCTACallback: (([String: Any]) -> Void)?
 
-  // Logging is off by default and owned by the toggle below, so
-  // `initWith` re-applies this state instead of forcing it off.
+  // Logging state is disabled by default.
   private var loggingEnabled = false
   private var onLogCallback: (([String: Any]) -> Void)?
 
@@ -67,10 +66,7 @@ public class NativeSystemEventsImpl: NSObject {
     DispatchQueue.main.async { self.applyLogging() }
   }
 
-  /// Pushes the current logging state onto the shared SDK instance. Called from
-  /// the toggle and from `initWith`, so an SDK (re)init never resets the flag.
-  /// Must run on the main queue. `logger` is non-optional, so disabling is done
-  /// via `isLoggingEnabled` alone.
+  /// Applies the logging state on the main queue.
   @objc public func applyLogging() {
     InAppStory.shared.isLoggingEnabled = loggingEnabled
     if loggingEnabled, let onLog = onLogCallback {
@@ -89,8 +85,7 @@ public class NativeSystemEventsImpl: NSObject {
   }
 }
 
-/// Forwards native SDK logs to JS as `onLog` events. `error` present → level
-/// "error", otherwise "debug" (Android only distinguishes these two).
+/// Forwards SDK logs to JS.
 private final class IASReactNativeLogger: IASLoggerProtocol {
   var level: [IASLogLevel] = [.all]
 

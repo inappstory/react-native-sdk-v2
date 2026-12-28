@@ -128,6 +128,11 @@ dp padding, the recycled-card radius workaround, pending-load disposal, and
 retiring SDK request identities before reloading or clearing the place binding.
 The shared loading-placeholder tests also cover the list factory.
 
+The `BannerActivityContextTest` class additionally guards banner widget
+construction and disposal. In particular, Android carousel teardown must be
+idempotent, clear its place before rotating the SDK widget ID, and must not pass
+`null` to the SDK's `loadCallback`.
+
 ### Example app
 
 Run against the example app on **both** platforms; a JS-only change still needs
@@ -152,6 +157,13 @@ yarn example ios      # and: yarn example android
       `changeSound(true)` unmutes at runtime.
 - [ ] `BannerCarousel` and `BannerGrid` render; grid height follows
       `widgetHeight`, refresh works, and banner events arrive in JS.
+- [ ] A banner closed from WebView content disappears from every active
+      `BannerCarousel`, `BannerList`, and `BannerGrid` placement for that user.
+      The originating place's `onBannerHide` receives its data and
+      `onPlaceLoaded` reports the updated size/height (`(0, 0)` after the final
+      banner).
+- [ ] `showIAMById` and `showIAMByIdWithTargeting` open an IAM by alias on
+      Android 1.27.0+ and iOS 1.29.11+.
 - [ ] `BannerGrid` defaults to two columns; `columnCount={1}` and
       `columnCount={3}` change the layout on both platforms. Changing the prop
       at runtime recalculates auto-height, including an incomplete final row.
@@ -244,3 +256,6 @@ existing tags first.
    array.
 3. `replaceInFeed` used to bump `update` only when it replaced a story, so a
    story arriving via `onStoryUpdate` before its list update stayed invisible.
+4. Android `BannerCarousel.dispose()` passed `null` to the SDK's non-null-safe
+   `loadCallback`, and rotating its widget ID before clearing a bound place
+   left the pager adapter unable to find its ViewModel during teardown.

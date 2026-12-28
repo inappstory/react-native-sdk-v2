@@ -44,7 +44,7 @@ class GameEventsModule(reactContext: ReactApplicationContext) :
     }
   }
 
-  // Body mirrors iOS NativeGameEventsImpl (gameID + story id/feed when launched from a story).
+  // Emits game event data.
   private fun gameBody(data: ContentData?, gameId: String?): WritableMap =
     Arguments.createMap().apply {
       putString("gameID", gameId)
@@ -78,8 +78,7 @@ class GameEventsModule(reactContext: ReactApplicationContext) :
         })
       }
 
-      // Android has two error callbacks; both map to the shared gameFailure event,
-      // with the original name in `message` (mirrors SystemEventsModule mapping).
+      // Map both SDK error callbacks to gameFailure.
       override fun gameLoadError(data: ContentData?, gameId: String?) {
         emit("gameFailure", gameBody(data, gameId).apply {
           putString("message", "gameLoadError")

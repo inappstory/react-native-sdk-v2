@@ -37,8 +37,7 @@ public class NativeIamEventsImpl: NSObject {
       case .close(let iamData):
         emit(["withName": "closeInAppMessage", "body": self.iamBody(iamData)])
       case .clickOnButton(_, let link):
-        // Route IAM button clicks through the shared CTA pipeline (parity with
-        // story/game CTA handling in JS).
+        // Route IAM button clicks to the shared CTA pipeline.
         NativeSystemEventsImpl.shared.emitCTA(url: link, action: "button")
       case .widgetEvent(let iamData, let name, let data):
         emit([

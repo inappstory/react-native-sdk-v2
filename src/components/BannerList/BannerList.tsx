@@ -10,7 +10,7 @@ import { useBannerViewProps } from '../Banner/hooks';
 import BannerListNativeView from './BannerListNativeView';
 
 export type BannerListProps = BannerCommonProps & {
-  /** Viewport height (dp). Otherwise uses style.height or fills the parent. */
+  /** Viewport height in dp. */
   height?: number;
 };
 
@@ -31,6 +31,7 @@ export const BannerList = forwardRef<BannerListRef, BannerListProps>(
       height,
       style,
       onPlaceLoaded,
+      onBannerHide,
     },
     ref
   ) => {
@@ -40,11 +41,13 @@ export const BannerList = forwardRef<BannerListRef, BannerListProps>(
       () => [fillsParent && styles.fill, style],
       [fillsParent, style]
     );
-    const { viewStyle, handlePlaceLoaded } = useBannerViewProps({
-      height,
-      style: listStyle,
-      onPlaceLoaded,
-    });
+    const { viewStyle, handlePlaceLoaded, handleBannerHide } =
+      useBannerViewProps({
+        height,
+        style: listStyle,
+        onPlaceLoaded,
+        onBannerHide,
+      });
 
     return (
       <BannerListNativeView
@@ -57,6 +60,7 @@ export const BannerList = forwardRef<BannerListRef, BannerListProps>(
         cornerRadius={cornerRadius}
         style={viewStyle}
         onPlaceLoaded={handlePlaceLoaded}
+        onBannerHide={handleBannerHide}
       />
     );
   }

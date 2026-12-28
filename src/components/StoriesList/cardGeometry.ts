@@ -1,12 +1,9 @@
-/**
- * Card layout math. Pure — no React, no native — so it can be unit tested
- * without rendering anything.
- */
+/** Calculates card layout geometry. */
 
-/** Radius of a non-circle card cover, in px. */
+/** Default cover radius in pixels. */
 const DEFAULT_COVER_RADIUS = 10;
 
-/** Horizontal gutter of the thumbnails packed inside the favorites cell. */
+/** Thumbnail gutter in pixels. */
 const THUMBNAIL_GUTTER = 2;
 
 export type CardBorderOptions = {
@@ -15,11 +12,11 @@ export type CardBorderOptions = {
 };
 
 export type CardGeometryInput = {
-  /** Rendered card height, in px. */
+  /** Rendered card height. */
   size: number;
-  /** width / height of the card. */
+  /** Card width-to-height ratio. */
   aspectRatio: number;
-  /** Circle cards get a radius of a full card height, the rest a fixed one. */
+  /** Whether the card is circular. */
   isCircle: boolean;
   border: CardBorderOptions;
 };
@@ -27,11 +24,11 @@ export type CardGeometryInput = {
 export type CardGeometry = {
   width: number;
   height: number;
-  /** Cover size — the card minus the border box drawn around it. */
+  /** Cover width. */
   mediaWidth: number;
   mediaHeight: number;
   coverRadius: number;
-  /** Radius of the border box itself, always the cover radius plus its gap. */
+  /** Border radius. */
   borderRadius: number;
 };
 
@@ -56,10 +53,7 @@ export function getCardGeometry({
 }
 
 export type CardSidePaddingInput = {
-  /**
-   * True for the thumbnails inside the favorites cell — they are laid out by
-   * their container and take a fixed gutter instead of the list side padding.
-   */
+  /** Whether the card is a thumbnail. */
   isThumbnail: boolean;
   isFirstItem: boolean;
   isLastItem: boolean;
@@ -75,8 +69,7 @@ export function getCardSidePadding({
   if (isThumbnail) {
     return { paddingLeft: THUMBNAIL_GUTTER, paddingRight: THUMBNAIL_GUTTER };
   }
-  // First wins when a lone card is both first and last: the list is inset on
-  // the leading edge only.
+  // Apply left inset for a single first and last card.
   if (isFirstItem) return { paddingLeft: sidePadding, paddingRight: 0 };
   if (isLastItem) return { paddingLeft: 0, paddingRight: sidePadding };
   return { paddingLeft: 0, paddingRight: 0 };

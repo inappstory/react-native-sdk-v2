@@ -1,13 +1,8 @@
 /// <reference types="jest" />
-// Shared native-module mocks and helpers for the StoryManager suites.
-// jest.mock is hoisted within this module and registers when the module is
-// imported, so every StoryManager.*.test.ts gets the same fake bridge by
-// importing this file before it touches StoryManager.
+// Shared native-module mocks for StoryManager tests.
 import NativeStoryManager from '../../specs/NativeStoryManager';
 
-// A native event mock that behaves like the real bridge: handlers stay
-// registered until their subscription is removed, so a test can emit one event
-// and see how many live listeners actually got it.
+// Mock native event subscriptions.
 const mockRegistry: Record<string, Array<(e: any) => void>> = {};
 const mockEvent = (moduleName: string, event: string) =>
   jest.fn((handler: (e: any) => void) => {
@@ -20,13 +15,13 @@ const mockEvent = (moduleName: string, event: string) =>
     };
   });
 
-/** Fire a native event at every listener still subscribed to it. */
+/** Emits a native event. */
 export const emitNative = (moduleName: string, event: string, body: any) => {
   const handlers = mockRegistry[`${moduleName}.${event}`] ?? [];
   [...handlers].forEach((handler) => handler({ body }));
 };
 
-/** How many live listeners a native event currently has. */
+/** Counts live event listeners. */
 export const listenerCount = (moduleName: string, event: string) =>
   (mockRegistry[`${moduleName}.${event}`] ?? []).length;
 
@@ -82,8 +77,7 @@ jest.mock('../../specs/NativeAppearanceManager', () => ({
   },
 }));
 
-// Event modules: setup* + one jest.fn per event (new-arch EventEmitter style —
-// subscribeNativeEvent calls module[event](handler) directly).
+// Mock event modules.
 jest.mock('../../specs/NativeFeedEvents', () => ({
   __esModule: true,
   default: {
